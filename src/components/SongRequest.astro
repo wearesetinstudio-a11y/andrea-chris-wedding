@@ -111,7 +111,7 @@ const playlistId = import.meta.env.SPOTIFY_PLAYLIST_ID ?? '';
 					data-song-playlist-more
 					hidden
 				>
-					Ver playlista
+					Ver playlist
 				</button>
 			</div>
 		</div>
@@ -1429,7 +1429,7 @@ const playlistId = import.meta.env.SPOTIFY_PLAYLIST_ID ?? '';
 			if (!tracks.length) {
 				playlistList.innerHTML = `<li class="song-request__playlist-empty">${LABELS.playlistEmpty}</li>`;
 				playlistMore.hidden = true;
-				playlistMore.textContent = 'Ver playlista';
+				playlistMore.textContent = 'Ver playlist';
 				return;
 			}
 
@@ -1470,10 +1470,10 @@ const playlistId = import.meta.env.SPOTIFY_PLAYLIST_ID ?? '';
 			if (tracks.length > PLAYLIST_PREVIEW_COUNT) {
 				playlistMore.hidden = false;
 				if (expanded) {
-					playlistMore.innerHTML = `Ocultar playlista`;
+					playlistMore.innerHTML = `Ocultar playlist`;
 					playlistMore.setAttribute('aria-expanded', 'true');
 				} else {
-					playlistMore.innerHTML = `Ver playlista <span class="song-request__more-count">(${tracks.length})</span>`;
+					playlistMore.innerHTML = `Ver playlist <span class="song-request__more-count">(${tracks.length})</span>`;
 					playlistMore.setAttribute('aria-expanded', 'false');
 				}
 			} else {
