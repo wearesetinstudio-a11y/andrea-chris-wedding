@@ -221,7 +221,7 @@ const recommendations = [
 	.recommendations__inner {
 		display: flex;
 		flex-direction: column;
-		gap: 3.5rem;
+		gap: 1.75rem;
 		width: 100%;
 		max-width: 90rem;
 		margin-inline: auto;
@@ -279,11 +279,11 @@ const recommendations = [
 		margin-inline: calc(var(--page-inset) * -1);
 		padding-inline: var(--page-inset);
 		/*
-		 * Horizontal scroll forces overflow-y clipping — keep generous
-		 * block padding so gyro/mouse tilt shadows fade instead of cutting.
+		 * Horizontal scroll forces overflow-y clipping — pad so tilt
+		 * shadows fade instead of cutting (tighter on mobile).
 		 */
-		padding-top: 2.5rem;
-		padding-bottom: 4.75rem;
+		padding-top: 0.75rem;
+		padding-bottom: 2.5rem;
 		overflow-x: auto;
 		overflow-y: hidden;
 		scroll-snap-type: x mandatory;
@@ -319,7 +319,7 @@ const recommendations = [
 		align-items: flex-start;
 		gap: clamp(1.1rem, 2.5vw, 1.75rem);
 		margin: 0;
-		padding: 1rem 0 0.5rem;
+		padding: 0.35rem 0 0.25rem;
 		list-style: none;
 		width: max-content;
 		min-width: 100%;
@@ -444,8 +444,8 @@ const recommendations = [
 		align-items: center;
 		justify-content: center;
 		gap: 0.45rem;
-		/* Sit under cards without eating the shadow breathing room above */
-		margin-top: -2.25rem;
+		/* Pull up into track bottom padding so dots sit close under cards */
+		margin-top: -1.35rem;
 	}
 
 	.recommendations__dot {
@@ -485,6 +485,15 @@ const recommendations = [
 
 		.recommendations__inner {
 			gap: 4.25rem;
+		}
+
+		.recommendations__track {
+			padding-top: 2.5rem;
+			padding-bottom: 4.75rem;
+		}
+
+		.recommendations__list {
+			padding: 1rem 0 0.5rem;
 		}
 
 		.recommendations__dots {

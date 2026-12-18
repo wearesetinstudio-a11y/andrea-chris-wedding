@@ -223,16 +223,18 @@
 	@media (max-width: 767px) {
 		.letter-pull__stage {
 			cursor: pointer;
+			/* Softer overlap — envelope is smaller, keep the block optically centered */
+			margin-top: -2.25rem;
 		}
 
 		.letter-pull__sticky {
-			/* Pack from the top so the large envelope doesn't clip the CTA */
-			align-items: flex-start;
-			padding: 0.65rem 1.15rem 1.35rem;
+			/* Center the invitation block; top-pack left too much empty space below */
+			align-items: center;
+			padding: 1rem 1.15rem 1.5rem;
 		}
 
 		.letter-pull__grid {
-			gap: 0.2rem;
+			gap: 0.35rem;
 		}
 
 		.letter-pull__clip {

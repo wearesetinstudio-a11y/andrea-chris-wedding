@@ -183,6 +183,7 @@ const calendarYear = itineraryDays[0]?.year ?? '2027';
 		align-items: center;
 		justify-content: center;
 		height: 100svh;
+		height: 100dvh;
 		width: 100%;
 		/* Clip only at the viewport edge so torn sheets can leave the calendar */
 		overflow: hidden;
@@ -622,8 +623,27 @@ const calendarYear = itineraryDays[0]?.year ?? '2027';
 	}
 
 	@media (max-width: 639px) {
+		.itinerary__sticky {
+			/* Keep the full card + arrows above the fold — no white clip bar */
+			padding:
+				calc(var(--header-height) + 0.15rem)
+				var(--page-inset)
+				max(0.75rem, env(safe-area-inset-bottom, 0px));
+		}
+
+		.itinerary__frame {
+			gap: clamp(0.75rem, 2vh, 1.15rem);
+			width: 100%;
+			max-height: 100%;
+		}
+
+		.itinerary__title {
+			font-size: clamp(1.25rem, 5.5vw, 1.55rem);
+		}
+
 		.itinerary__pages {
-			--page-min-h: clamp(23rem, 58svh, 28rem);
+			/* Shorter pad so title + card + arrows fit in dvh */
+			--page-min-h: clamp(18.5rem, 48dvh, 23rem);
 		}
 
 		.itinerary__stage {
@@ -631,7 +651,8 @@ const calendarYear = itineraryDays[0]?.year ?? '2027';
 			flex-wrap: wrap;
 			justify-content: center;
 			align-items: center;
-			gap: 0.85rem 1.1rem;
+			/* Extra space between calendar and arrows below */
+			gap: clamp(1.15rem, 3.2vh, 1.65rem) 1.35rem;
 			max-width: min(100%, 26rem);
 		}
 
@@ -641,9 +662,15 @@ const calendarYear = itineraryDays[0]?.year ?? '2027';
 			width: 100%;
 		}
 
-		.itinerary-card__event {
-			gap: 0.28rem;
-			font-size: clamp(0.62rem, 2.7vw, 0.72rem);
+		.itinerary__nav {
+			width: 2.1rem;
+			height: 2.1rem;
+			flex-shrink: 0;
+		}
+
+		.itinerary__nav img {
+			width: 1.05rem;
+			height: 1.05rem;
 		}
 
 		.itinerary__nav--prev {
@@ -653,11 +680,33 @@ const calendarYear = itineraryDays[0]?.year ?? '2027';
 		.itinerary__nav--next {
 			order: 3;
 		}
+
+		.itinerary-card__face {
+			gap: clamp(0.55rem, 1.6vh, 0.9rem);
+			padding: clamp(0.95rem, 2.8vw, 1.25rem) clamp(0.85rem, 3vw, 1.2rem);
+		}
+
+		.itinerary-card__body {
+			gap: clamp(0.55rem, 1.6vh, 0.9rem);
+		}
+
+		.itinerary-card__day {
+			font-size: clamp(3.5rem, 18vw, 5.25rem);
+		}
+
+		.itinerary-card__event {
+			gap: 0.28rem;
+			font-size: clamp(0.62rem, 2.7vw, 0.72rem);
+		}
 	}
 
 	@media (max-height: 720px) {
+		.itinerary__pages {
+			--page-min-h: clamp(17.5rem, 48dvh, 23rem);
+		}
+
 		.itinerary-card__day {
-			font-size: clamp(3.75rem, 12vw, 5.5rem);
+			font-size: clamp(3.25rem, 12vw, 5rem);
 		}
 
 		.itinerary-card__desc {
