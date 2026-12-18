@@ -46,7 +46,9 @@
 		box-sizing: border-box;
 		display: flex;
 		flex-direction: column;
-		/* Fill first viewport under the transparent fixed header */
+		/* Fill first viewport under the transparent fixed header.
+		   On touch, JS locks a stable px height so mobile chrome
+		   show/hide doesn’t resize the image mid-scroll. */
 		height: 100svh;
 		min-height: 28rem;
 		margin-top: calc(var(--header-height) * -1);
@@ -72,13 +74,17 @@
 	}
 
 	.hero__parallax {
+		--parallax-x: 0px;
+		--parallax-y: 0px;
 		position: absolute;
 		left: 50%;
 		top: -12%;
 		width: 120%;
 		height: 124%;
-		transform: translate3d(-50%, 0, 0);
+		/* Centering stays in CSS; JS only updates --parallax-* (avoids calc jitter) */
+		transform: translate3d(calc(-50% + var(--parallax-x)), var(--parallax-y), 0);
 		will-change: transform;
+		backface-visibility: hidden;
 	}
 
 	.hero__image {
@@ -90,7 +96,7 @@
 		transform: scale(1.1);
 		transform-origin: center center;
 		transition: transform 2.2s cubic-bezier(0.22, 1, 0.36, 1);
-		will-change: transform;
+		backface-visibility: hidden;
 	}
 
 	.hero.is-entered .hero__image {
@@ -302,6 +308,20 @@
 			window.addEventListener('wedding:intro-finished', playEnter, { once: true });
 		}
 
+		/* Lock hero height once on touch devices — mobile chrome toggling
+		   svh mid-scroll is a common cause of background “shaking”. */
+		const coarsePointer = window.matchMedia('(hover: none), (pointer: coarse)');
+		const lockHeroHeight = () => {
+			if (!coarsePointer.matches) {
+				hero.style.removeProperty('height');
+				return;
+			}
+			const h = Math.round(window.visualViewport?.height ?? window.innerHeight);
+			if (h > 0) hero.style.height = `${h}px`;
+		};
+
+		lockHeroHeight();
+
 		if (parallax) {
 			const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
 			const maxCursorShift = 20;
@@ -312,36 +332,52 @@
 			let currentY = 0;
 			let rafId = 0;
 			let running = false;
+			let heroTop = 0;
+			let heroHeight = 1;
 
-			const applyTransform = () => {
+			const scrollFactor = () => (finePointer.matches ? 0.35 : 0.22);
+
+			const measure = () => {
+				const rect = hero.getBoundingClientRect();
+				heroTop = rect.top + window.scrollY;
+				heroHeight = Math.max(hero.offsetHeight, 1);
+			};
+
+			const applyParallax = () => {
 				if (reduceMotion.matches) {
-					parallax.style.transform = 'translate3d(-50%, 0, 0)';
+					parallax.style.setProperty('--parallax-x', '0px');
+					parallax.style.setProperty('--parallax-y', '0px');
 					return;
 				}
 
-				const rect = hero.getBoundingClientRect();
-				const progress = Math.min(Math.max(-rect.top / Math.max(rect.height, 1), 0), 1);
-				const scrollOffset = progress * rect.height * 0.35;
+				const scrolled = window.scrollY - heroTop;
+				const progress = Math.min(Math.max(scrolled / heroHeight, 0), 1);
+				/* Whole pixels — subpixel Y on mobile reads as shake */
+				const scrollOffset = Math.round(progress * heroHeight * scrollFactor());
 
 				const shiftX = finePointer.matches ? -currentX * maxCursorShift : 0;
 				const shiftY = finePointer.matches ? -currentY * maxCursorShift : 0;
 
-				parallax.style.transform = `translate3d(calc(-50% + ${shiftX}px), ${scrollOffset + shiftY}px, 0)`;
+				parallax.style.setProperty('--parallax-x', `${shiftX}px`);
+				parallax.style.setProperty('--parallax-y', `${Math.round(scrollOffset + shiftY)}px`);
 			};
 
 			const tick = () => {
-				currentX += (targetX - currentX) * ease;
-				currentY += (targetY - currentY) * ease;
+				if (finePointer.matches) {
+					currentX += (targetX - currentX) * ease;
+					currentY += (targetY - currentY) * ease;
+				}
 
-				applyTransform();
+				applyParallax();
 
 				const settled =
-					Math.abs(targetX - currentX) < 0.001 && Math.abs(targetY - currentY) < 0.001;
+					!finePointer.matches ||
+					(Math.abs(targetX - currentX) < 0.001 && Math.abs(targetY - currentY) < 0.001);
 
 				if (settled) {
 					currentX = targetX;
 					currentY = targetY;
-					applyTransform();
+					applyParallax();
 					running = false;
 					rafId = 0;
 					return;
@@ -358,6 +394,7 @@
 			};
 
 			const onPointerMove = (event: PointerEvent) => {
+				if (!finePointer.matches) return;
 				const rect = hero.getBoundingClientRect();
 				const halfW = rect.width / 2 || 1;
 				const halfH = rect.height / 2 || 1;
@@ -367,18 +404,39 @@
 			};
 
 			const onPointerLeave = () => {
+				if (!finePointer.matches) return;
 				targetX = 0;
 				targetY = 0;
 				startLoop();
 			};
 
-			const onScrollOrResize = () => {
-				applyTransform();
+			const onScroll = () => {
+				/* One update per frame; no getBoundingClientRect during scroll */
+				if (running) return;
+				startLoop();
 			};
 
-			applyTransform();
-			window.addEventListener('scroll', onScrollOrResize, { passive: true });
-			window.addEventListener('resize', onScrollOrResize);
+			const onResize = () => {
+				lockHeroHeight();
+				measure();
+				applyParallax();
+			};
+
+			const remountMetrics = () => {
+				lockHeroHeight();
+				/* Wait a frame so locked height is applied before measuring */
+				requestAnimationFrame(() => {
+					measure();
+					applyParallax();
+				});
+			};
+
+			measure();
+			applyParallax();
+			window.addEventListener('scroll', onScroll, { passive: true });
+			window.addEventListener('resize', onResize);
+			window.addEventListener('orientationchange', remountMetrics);
+			coarsePointer.addEventListener('change', remountMetrics);
 			hero.addEventListener('pointermove', onPointerMove);
 			hero.addEventListener('pointerleave', onPointerLeave);
 			reduceMotion.addEventListener('change', () => {
@@ -386,9 +444,12 @@
 				running = false;
 				currentX = targetX;
 				currentY = targetY;
-				applyTransform();
+				applyParallax();
 			});
-			finePointer.addEventListener('change', applyTransform);
+			finePointer.addEventListener('change', () => {
+				measure();
+				applyParallax();
+			});
 		}
 	}
 </script>
