@@ -17,6 +17,7 @@
 :root {
 	--page-inset: 0.75rem;
 	--header-height: 3.75rem;
+	--radius-button: 9999px;
 }
 
 @media (min-width: 900px) {
@@ -32,8 +33,18 @@
 	box-sizing: border-box;
 }
 
+/*
+ * Smooth scrolling is handled by Lenis (see smoothScroll.ts).
+ * Native scroll-behavior would fight Lenis and re-play scroll-linked animations.
+ */
 html {
-	scroll-behavior: smooth;
+	scroll-behavior: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html {
+		scroll-behavior: auto;
+	}
 }
 
 html.intro-active {

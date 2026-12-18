@@ -1,0 +1,1351 @@
+---
+import { itineraryDays } from '../data/itinerary';
+
+const dayCount = itineraryDays.length;
+const calendarMonth = itineraryDays[0]?.month ?? 'Abril';
+const calendarYear = itineraryDays[0]?.year ?? '2027';
+---
+
+<section
+	id="itinerary"
+	class="itinerary"
+	aria-label="Itinerario del fin de semana de boda"
+	data-itinerary
+	data-day-count={dayCount}
+	style={`--itinerary-days: ${dayCount};`}
+>
+	<div class="itinerary__sticky">
+		<div class="itinerary__frame">
+			<h2 class="itinerary__title" data-reveal>Our Wedding Weekend</h2>
+
+			<div class="itinerary__stage" data-itinerary-stage>
+				<button
+					type="button"
+					class="itinerary__nav itinerary__nav--prev"
+					aria-label="Día anterior"
+					data-itinerary-prev
+					data-press
+					disabled
+				>
+					<img src="/Arrow.svg" alt="" width="24" height="24" draggable="false" aria-hidden="true" />
+				</button>
+
+				<div class="itinerary__calendar">
+					{/* Stationary bind — month/year + perforation never tear */}
+					<div class="itinerary__bind" aria-hidden="true">
+						<div class="itinerary__bind-row">
+							<span class="itinerary__month">{calendarMonth}</span>
+							<span class="itinerary__year">{calendarYear}</span>
+						</div>
+						<div class="itinerary__perforation"></div>
+					</div>
+
+					<div class="itinerary__pages" data-itinerary-stack aria-live="polite">
+						{
+							itineraryDays.map((day, index) => (
+								<article
+									class="itinerary-card"
+									data-itinerary-card
+									data-index={index}
+									aria-hidden={index === 0 ? 'false' : 'true'}
+									style={`--card-z: ${dayCount - index};`}
+								>
+									{/* Traveling contact shadow cast onto the sheet below */}
+									<div class="itinerary-card__cast" aria-hidden="true" />
+
+									{/* Nested 3D paper: hinge → fold → face (curl via staggered rotates) */}
+									<div class="itinerary-card__hinge">
+										<div class="itinerary-card__fold">
+											<div class="itinerary-card__face">
+												<div class="itinerary-card__sheen" aria-hidden="true" />
+												<div class="itinerary-card__edge" aria-hidden="true" />
+
+												<p class="itinerary-card__label">
+													{day.label} <span class="itinerary-card__pipe">|</span>{' '}
+													{day.weekday}
+												</p>
+
+												<p class="itinerary-card__day" aria-hidden="true">
+													{day.dayNumber}
+												</p>
+												<span class="sr-only">
+													{day.dayNumber} de {day.month} {day.year}
+												</span>
+
+												<div class="itinerary-card__body">
+													<p class="itinerary-card__desc">{day.description}</p>
+
+													<ul class="itinerary-card__events">
+														{day.events.map((event) => (
+															<li class="itinerary-card__event">
+																<span class="itinerary-card__time">{event.time}</span>
+																<span class="itinerary-card__sep" aria-hidden="true">
+																	|
+																</span>
+																<span class="itinerary-card__event-title">{event.title}</span>
+																<span class="itinerary-card__dash" aria-hidden="true">
+																	—
+																</span>
+																<a
+																	class="itinerary-card__venue"
+																	href={event.mapUrl}
+																	target="_blank"
+																	rel="noopener noreferrer"
+																>
+																	<svg
+																		class="itinerary-card__pin"
+																		viewBox="0 0 24 24"
+																		width="14"
+																		height="14"
+																		aria-hidden="true"
+																		focusable="false"
+																	>
+																		<path
+																			fill="none"
+																			stroke="currentColor"
+																			stroke-width="1.6"
+																			stroke-linecap="round"
+																			stroke-linejoin="round"
+																			d="M12 21s6.5-5.2 6.5-10.2A6.5 6.5 0 0 0 5.5 10.8C5.5 15.8 12 21 12 21Z"
+																		/>
+																		<circle
+																			cx="12"
+																			cy="10.5"
+																			r="2.2"
+																			fill="none"
+																			stroke="currentColor"
+																			stroke-width="1.6"
+																		/>
+																	</svg>
+																	<span>{event.venue}</span>
+																</a>
+															</li>
+														))}
+													</ul>
+
+													{day.footer && (
+														<p class="itinerary-card__footer">{day.footer}</p>
+													)}
+												</div>
+											</div>
+										</div>
+									</div>
+								</article>
+							))
+						}
+					</div>
+				</div>
+
+				<button
+					type="button"
+					class="itinerary__nav itinerary__nav--next"
+					aria-label="Día siguiente"
+					data-itinerary-next
+					data-press
+				>
+					<img src="/Arrow.svg" alt="" width="24" height="24" draggable="false" aria-hidden="true" />
+				</button>
+			</div>
+		</div>
+	</div>
+</section>
+
+<style>
+	.sr-only {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		padding: 0;
+		margin: -1px;
+		overflow: hidden;
+		clip: rect(0, 0, 0, 0);
+		white-space: nowrap;
+		border: 0;
+	}
+
+	.itinerary {
+		--itinerary-surface: #ffffff;
+		--itinerary-card: #ffffff;
+		--itinerary-ink: var(--color-accent);
+		--itinerary-muted: #6b6f68;
+		--itinerary-line: #cfcfc8;
+		--itinerary-nav: #e8e8e4;
+		position: relative;
+		/* Runway tuned so tears feel smooth but not sluggish */
+		height: calc(var(--itinerary-days) * 150svh);
+		background: var(--itinerary-surface);
+	}
+
+	.itinerary__sticky {
+		position: sticky;
+		top: 0;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		height: 100svh;
+		width: 100%;
+		/* Clip only at the viewport edge so torn sheets can leave the calendar */
+		overflow: hidden;
+		padding:
+			calc(var(--header-height) + 0.1rem)
+			var(--page-inset)
+			clamp(0.5rem, 1.5vh, 1rem);
+		box-sizing: border-box;
+	}
+
+	:global(html.header-hidden) .itinerary__sticky {
+		padding-top: clamp(0.35rem, 1.2vh, 0.75rem);
+	}
+
+	.itinerary__frame {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: clamp(1.35rem, 3.2vh, 2.1rem);
+		width: 100%;
+		max-width: 54rem;
+	}
+
+	.itinerary__title {
+		margin: 0;
+		flex-shrink: 0;
+		font-family: var(--font-serif);
+		font-weight: 400;
+		font-size: clamp(1.45rem, 3.2vw, 2.15rem);
+		line-height: 1.15;
+		letter-spacing: -0.01em;
+		color: var(--itinerary-ink);
+		text-align: center;
+	}
+
+	.itinerary__stage {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr) auto;
+		align-items: center;
+		gap: clamp(0.65rem, 2.2vw, 1.35rem);
+		width: 100%;
+		max-width: 38rem;
+		flex: 0 1 auto;
+		overflow: visible;
+	}
+
+	/* One paper pad: fixed bind on top, tearable day sheets below */
+	.itinerary__calendar {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		width: min(100%, 38rem);
+		margin-inline: auto;
+		overflow: visible;
+		/* No solid white fill here — under-sheets must show through, not a blank slab */
+		background: transparent;
+	}
+
+	.itinerary__calendar::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		z-index: 0;
+		pointer-events: none;
+		box-shadow: 0 18px 40px rgb(30 40 24 / 12%), 0 4px 12px rgb(30 40 24 / 6%);
+	}
+
+	.itinerary__bind {
+		position: relative;
+		/* Above seated sheets; below a tearing sheet */
+		z-index: 40;
+		flex-shrink: 0;
+		padding: clamp(1.05rem, 3.2vw, 1.45rem) 0 0;
+		background: var(--itinerary-card);
+	}
+
+	.itinerary__bind-row {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 1rem;
+		padding-inline: clamp(1.1rem, 3.4vw, 1.55rem);
+		font-family: var(--font-serif);
+		font-size: clamp(1.05rem, 2.6vw, 1.25rem);
+		line-height: 1;
+		letter-spacing: 0.01em;
+		color: var(--itinerary-ink);
+	}
+
+	.itinerary__perforation {
+		width: 100%;
+		height: 1px;
+		margin: 0.85rem 0 0;
+		border: 0;
+		/* Wider dashes + wider gaps than border-style: dashed */
+		background: repeating-linear-gradient(
+			to right,
+			var(--itinerary-line) 0,
+			var(--itinerary-line) 11px,
+			transparent 11px,
+			transparent 22px
+		);
+	}
+
+	/*
+	 * Flat stacking (no preserve-3d on the stack):
+	 * with preserve-3d, browser depth-sort ignores z-index and torn sheets
+	 * "pass through" the white card underneath.
+	 */
+	.itinerary__pages {
+		--page-min-h: clamp(24.5rem, 56svh, 31rem);
+		position: relative;
+		z-index: 1;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		min-height: var(--page-min-h);
+		margin-top: -1px;
+		overflow: visible;
+		isolation: isolate;
+		transform-style: flat;
+	}
+
+	.itinerary__nav {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 2.35rem;
+		height: 2.35rem;
+		padding: 0;
+		border: 0;
+		border-radius: var(--radius-button);
+		/* Match CTA: green field, white arrow */
+		background: var(--color-button);
+		transition:
+			opacity 0.25s ease,
+			background-color 0.2s ease,
+			transform 0.2s ease;
+	}
+
+	.itinerary__nav img {
+		display: block;
+		width: 1.15rem;
+		height: 1.15rem;
+		/* Arrow.svg is already white */
+		pointer-events: none;
+		user-select: none;
+	}
+
+	.itinerary__nav--next img {
+		transform: scaleX(-1);
+	}
+
+	.itinerary__nav:disabled {
+		background: var(--itinerary-nav);
+		opacity: 0.45;
+		cursor: default;
+	}
+
+	.itinerary__nav:disabled img {
+		filter: brightness(0) saturate(100%) opacity(0.45);
+	}
+
+	/* Busy = ignore clicks without flipping disabled styles mid-tear */
+	.itinerary__nav.is-busy {
+		pointer-events: none;
+	}
+
+	@media (hover: hover) and (pointer: fine) {
+		.itinerary__nav:not(:disabled):hover,
+		.itinerary__nav:not(:disabled):focus-visible {
+			background: var(--color-button-hover);
+			transform: scale(1.04);
+		}
+	}
+
+	.itinerary__nav:not(:disabled):active,
+	.itinerary__nav:not(:disabled).is-pressed {
+		background: var(--color-button-hover);
+		transform: scale(1.04);
+	}
+
+	.itinerary-card {
+		--px: 0px;
+		--py: 0px;
+		--pz: 0px;
+		--rx: 0deg;
+		--ry: 0deg;
+		--rz: 0deg;
+		--curl: 0deg;
+		--stack-y: 0px;
+		--stack-s: 1;
+		--sheen-x: 30%;
+		--sheen-o: 0.08;
+		--edge-o: 0;
+		--shadow: 0 14px 28px rgb(20 28 16 / 8%);
+		grid-area: 1 / 1;
+		position: relative;
+		z-index: var(--card-z, 1);
+		width: 100%;
+		min-height: var(--page-min-h);
+		height: 100%;
+		/* Flat layer — z-index is authoritative; no opacity fades (they cause flashes) */
+		transform-style: flat;
+		transform-origin: 78% 0%;
+		transform:
+			translate3d(var(--px), calc(var(--py) + var(--stack-y)), var(--pz))
+			rotateZ(var(--rz))
+			rotateY(var(--ry))
+			rotateX(var(--rx))
+			scale(var(--stack-s));
+		opacity: 1;
+		will-change: transform;
+		pointer-events: none;
+	}
+
+	.itinerary-card.is-active {
+		pointer-events: auto;
+	}
+
+	.itinerary-card.is-tearing {
+		position: absolute;
+		inset-inline: 0;
+		top: 0;
+		width: 100%;
+		pointer-events: none;
+		/* Always paint above bind + under-sheets */
+		z-index: 100 !important;
+	}
+
+	/* Fully off-screen — hide without fading */
+	.itinerary-card.is-gone {
+		visibility: hidden;
+		pointer-events: none;
+		z-index: 1 !important;
+	}
+
+	/* Next day while peeling — stays under the flying page (no z-index pop) */
+	.itinerary-card.is-revealing {
+		visibility: visible;
+	}
+
+	.itinerary-card__cast {
+		display: none;
+	}
+
+	.itinerary-card__hinge {
+		position: relative;
+		z-index: 1;
+		height: 100%;
+		min-height: inherit;
+		transform-origin: 50% 0%;
+		transform: rotateX(var(--curl));
+		will-change: transform;
+	}
+
+	.itinerary-card__fold {
+		height: 100%;
+		min-height: inherit;
+		transform: none;
+	}
+
+	.itinerary-card__face {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: clamp(0.85rem, 2.2vh, 1.35rem);
+		width: 100%;
+		height: 100%;
+		min-height: var(--page-min-h);
+		text-align: center;
+		padding: clamp(1.35rem, 3.2vw, 1.75rem) clamp(1.1rem, 3.4vw, 1.55rem);
+		/* Opaque fill so nothing “ghosts” through */
+		background: var(--itinerary-card);
+		color: var(--itinerary-ink);
+		box-shadow: var(--shadow);
+		box-sizing: border-box;
+	}
+
+	/* Sheen only while peeling — driven by --sheen-o, no class pop */
+	.itinerary-card:not(.is-tearing) .itinerary-card__sheen {
+		opacity: 0;
+	}
+
+	.itinerary-card__sheen {
+		position: absolute;
+		inset: 0;
+		pointer-events: none;
+		z-index: 2;
+		background: linear-gradient(
+			118deg,
+			rgb(255 255 255 / 0) 0%,
+			rgb(255 255 255 / 0) calc(var(--sheen-x) - 16%),
+			rgb(255 255 255 / var(--sheen-o)) var(--sheen-x),
+			rgb(255 255 255 / 0) calc(var(--sheen-x) + 20%),
+			rgb(255 255 255 / 0) 100%
+		);
+		mix-blend-mode: soft-light;
+	}
+
+	.itinerary-card__edge {
+		position: absolute;
+		left: 0;
+		right: 0;
+		top: 0;
+		height: 1.5px;
+		pointer-events: none;
+		z-index: 3;
+		background: linear-gradient(
+			90deg,
+			rgb(255 255 255 / 0),
+			rgb(255 255 255 / 0.7) 70%,
+			rgb(255 255 255 / 0.25)
+		);
+		opacity: var(--edge-o, 0);
+	}
+
+	.itinerary-card__label {
+		margin: 0;
+		font-family: var(--font-sans);
+		font-size: clamp(0.78rem, 1.9vw, 0.9rem);
+		font-weight: 400;
+		letter-spacing: 0.01em;
+		color: var(--itinerary-muted);
+	}
+
+	.itinerary-card__pipe {
+		opacity: 0.7;
+	}
+
+	.itinerary-card__day {
+		margin: 0;
+		font-family: var(--font-serif);
+		font-size: clamp(4.75rem, 14vw, 6.75rem);
+		font-weight: 400;
+		line-height: 0.85;
+		letter-spacing: -0.03em;
+		color: var(--itinerary-ink);
+	}
+
+	/* Width comes from the event rows; desc/footer stretch to that measure */
+	.itinerary-card__body {
+		display: flex;
+		flex-direction: column;
+		align-items: stretch;
+		gap: clamp(0.85rem, 2.2vh, 1.35rem);
+		width: fit-content;
+		max-width: 100%;
+		margin-inline: auto;
+	}
+
+	.itinerary-card__desc {
+		margin: 0;
+		/* Don't let paragraph intrinsic width widen the body past the events */
+		width: 0;
+		min-width: 100%;
+		font-family: var(--font-sans);
+		font-size: clamp(0.78rem, 1.85vw, 0.9rem);
+		font-weight: 400;
+		line-height: 1.55;
+		color: color-mix(in srgb, var(--itinerary-ink) 78%, #666);
+	}
+
+	.itinerary-card__events {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.55rem;
+		width: max-content;
+		max-width: 100%;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.itinerary-card__event {
+		display: flex;
+		flex-wrap: nowrap;
+		align-items: baseline;
+		justify-content: center;
+		gap: 0.4rem;
+		width: max-content;
+		max-width: 100%;
+		font-family: var(--font-sans);
+		font-size: clamp(0.68rem, 1.45vw, 0.84rem);
+		line-height: 1.35;
+		white-space: nowrap;
+		color: color-mix(in srgb, var(--itinerary-ink) 88%, #444);
+	}
+
+	.itinerary-card__time {
+		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
+	}
+
+	.itinerary-card__sep,
+	.itinerary-card__dash {
+		opacity: 0.55;
+	}
+
+	.itinerary-card__event-title {
+		font-weight: 600;
+	}
+
+	.itinerary-card__venue {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.28rem;
+		color: inherit;
+		text-decoration: underline;
+		text-decoration-thickness: 1px;
+		text-underline-offset: 0.18em;
+		transition: opacity 0.2s ease;
+	}
+
+	@media (hover: hover) and (pointer: fine) {
+		.itinerary-card__venue:hover,
+		.itinerary-card__venue:focus-visible {
+			opacity: 0.65;
+		}
+	}
+
+	.itinerary-card__pin {
+		flex-shrink: 0;
+		translate: 0 0.05em;
+	}
+
+	.itinerary-card__footer {
+		margin: 0;
+		width: 0;
+		min-width: 100%;
+		font-family: var(--font-sans);
+		font-size: clamp(0.72rem, 1.7vw, 0.82rem);
+		color: var(--itinerary-muted);
+	}
+
+	@media (max-width: 639px) {
+		.itinerary__pages {
+			--page-min-h: clamp(23rem, 58svh, 28rem);
+		}
+
+		.itinerary__stage {
+			display: flex;
+			flex-wrap: wrap;
+			justify-content: center;
+			align-items: center;
+			gap: 0.85rem 1.1rem;
+			max-width: min(100%, 26rem);
+		}
+
+		.itinerary__calendar {
+			flex: 1 0 100%;
+			order: 1;
+			width: 100%;
+		}
+
+		.itinerary-card__event {
+			gap: 0.28rem;
+			font-size: clamp(0.62rem, 2.7vw, 0.72rem);
+		}
+
+		.itinerary__nav--prev {
+			order: 2;
+		}
+
+		.itinerary__nav--next {
+			order: 3;
+		}
+	}
+
+	@media (max-height: 720px) {
+		.itinerary-card__day {
+			font-size: clamp(3.75rem, 12vw, 5.5rem);
+		}
+
+		.itinerary-card__desc {
+			font-size: clamp(0.72rem, 1.7vw, 0.84rem);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.itinerary {
+			height: auto;
+		}
+
+		.itinerary__sticky {
+			position: relative;
+			height: auto;
+			min-height: auto;
+			padding-block: 4.5rem 5rem;
+			overflow: visible;
+		}
+
+		.itinerary-card {
+			transform: none;
+			opacity: 0;
+			pointer-events: none;
+			will-change: auto;
+			transition: opacity 0.35s ease;
+		}
+
+		.itinerary-card__hinge,
+		.itinerary-card__sheen,
+		.itinerary-card__edge {
+			transform: none !important;
+			opacity: 0 !important;
+			will-change: auto;
+		}
+
+		.itinerary-card.is-active {
+			opacity: 1;
+			pointer-events: auto;
+			z-index: 2;
+		}
+
+		.itinerary-card.is-active .itinerary-card__face {
+			opacity: 1;
+		}
+	}
+</style>
+
+<script>
+	function clamp(value: number, min: number, max: number) {
+		return Math.min(max, Math.max(min, value));
+	}
+
+	function lerp(a: number, b: number, t: number) {
+		return a + (b - a) * t;
+	}
+
+	function smoothstep(edge0: number, edge1: number, x: number) {
+		const t = clamp((x - edge0) / (edge1 - edge0), 0, 1);
+		return t * t * (3 - 2 * t);
+	}
+
+	type PaperPose = {
+		px: string;
+		py: string;
+		pz: string;
+		rx: string;
+		ry: string;
+		rz: string;
+		curl: string;
+		sheenX: string;
+		sheenO: string;
+		edgeO: string;
+		shadow: string;
+	};
+
+	/**
+	 * Full calendar sheet peel from the perforation (shared forward/reverse curve).
+	 * Keep rotateX gentle so the page stays face-on — large RX foreshortens into a strip.
+	 */
+	function getPaperTransform(progress: number, _direction: 1 | -1 = 1): PaperPose {
+		const p = clamp(progress, 0, 1);
+
+		// Stretched phases — peel/swing linger; fall only late so scroll feels unhurried
+		const peel = smoothstep(0, 0.24, p);
+		const swing = smoothstep(0.1, 0.74, p);
+		const fall = smoothstep(0.68, 1, p);
+		const fallPow = Math.pow(fall, 1.45);
+
+		// Lift off the stack toward the camera, then drift away
+		const lift = Math.sin(Math.min(p, 0.34) / 0.34 * Math.PI);
+		const pz = lift * 32 * (1 - fall * 0.7) - fallPow * 36;
+
+		// Arc down-left (matches design refs)
+		const px = -swing * 7 - fallPow * 42;
+		const py = swing * 12 + fallPow * fallPow * 96;
+
+		// Bank CCW — primary motion is rotateZ (paper stays readable)
+		const rz = -peel * 9 - swing * 24 - fallPow * 34;
+		const ry = peel * 7 + swing * 11 - fallPow * 5;
+		// Tiny tip only (never edge-on)
+		const rx = -peel * 4 - swing * 5 - fallPow * 7;
+		const curl = -peel * 6 * (1 - swing * 0.5) - swing * 3.5 * (1 - fall);
+
+		const sheenX = `${lerp(24, 72, peel * 0.4 + swing * 0.6)}%`;
+		const sheenO = String(0.06 + peel * 0.16 + swing * 0.1 * (1 - fall));
+		const edgeO = String(peel * 0.55 * (1 - fall));
+
+		const shadowBlur = 14 + swing * 18 + fallPow * 28;
+		const shadowY = 10 + peel * 8 + swing * 16 + fallPow * 22;
+		const shadowO = 0.1 + peel * 0.12 + swing * 0.08 * (1 - fall * 0.7);
+		const shadow = `0 1px 0 rgb(255 255 255 / 85%) inset, 0 ${shadowY}px ${shadowBlur}px rgb(20 28 16 / ${shadowO})`;
+
+		return {
+			px: `${px}vw`,
+			py: `${py}vh`,
+			pz: `${pz}px`,
+			rx: `${rx}deg`,
+			ry: `${ry}deg`,
+			rz: `${rz}deg`,
+			curl: `${curl}deg`,
+			sheenX,
+			sheenO,
+			edgeO,
+			shadow,
+		};
+	}
+
+	/** First chunk of the runway stays locked on day 09 so entry never opens on 10. */
+	const ENTRANCE_HOLD = 0.36;
+	/** Tear segments take more scroll than seated holds (slightly snappier than before). */
+	const TEAR_WEIGHT = 1.55;
+	const HOLD_WEIGHT = 0.9;
+
+	function segmentWeights(lastIndex: number) {
+		const weights: number[] = [];
+		for (let i = 0; i < lastIndex; i++) {
+			weights.push(TEAR_WEIGHT);
+			weights.push(HOLD_WEIGHT);
+		}
+		return weights;
+	}
+
+	/**
+	 * Scroll → day float.
+	 * [hold on 09] → slow tear 09→10 → hold 10 → slow tear 10→11 → hold 11
+	 */
+	function progressToFloatIndex(progress: number, lastIndex: number) {
+		if (lastIndex <= 0) return 0;
+		const p = clamp(progress, 0, 1);
+		if (p <= ENTRANCE_HOLD) return 0;
+
+		const rem = (p - ENTRANCE_HOLD) / (1 - ENTRANCE_HOLD);
+		const weights = segmentWeights(lastIndex);
+		const total = weights.reduce((sum, w) => sum + w, 0);
+		let cursor = rem * total;
+
+		for (let partIndex = 0; partIndex < weights.length; partIndex++) {
+			const w = weights[partIndex]!;
+			if (cursor <= w || partIndex === weights.length - 1) {
+				const partT = clamp(cursor / w, 0, 1);
+				// Linear tear mapping — easing here caused class pops before visible motion
+				if (partIndex % 2 === 0) return partIndex / 2 + partT;
+				return (partIndex + 1) / 2;
+			}
+			cursor -= w;
+		}
+		return lastIndex;
+	}
+
+	/** Progress snap points for each seated day. */
+	function dayToProgress(index: number, lastIndex: number) {
+		if (lastIndex <= 0 || index <= 0) return ENTRANCE_HOLD * 0.18;
+		const remStart = ENTRANCE_HOLD;
+		const remRange = 1 - ENTRANCE_HOLD;
+		const weights = segmentWeights(lastIndex);
+		const total = weights.reduce((sum, w) => sum + w, 0);
+		const holdPart = index * 2 - 1;
+		let before = 0;
+		for (let i = 0; i < holdPart; i++) before += weights[i]!;
+		const mid = before + (weights[holdPart] ?? HOLD_WEIGHT) * 0.5;
+		return remStart + (mid / total) * remRange;
+	}
+
+	function initItinerary(root: HTMLElement) {
+		const sticky = root.querySelector<HTMLElement>('.itinerary__sticky');
+		const stack = root.querySelector<HTMLElement>('[data-itinerary-stack]');
+		const cards = Array.from(root.querySelectorAll<HTMLElement>('[data-itinerary-card]'));
+		const prevBtn = root.querySelector<HTMLButtonElement>('[data-itinerary-prev]');
+		const nextBtn = root.querySelector<HTMLButtonElement>('[data-itinerary-next]');
+		if (!sticky || !stack || cards.length === 0) return;
+
+		// Prevent double-binding (HMR / re-exec) which played the tear twice per click
+		const prevAbort = (root as HTMLElement & { __itineraryAbort?: AbortController }).__itineraryAbort;
+		prevAbort?.abort();
+		const abort = new AbortController();
+		(root as HTMLElement & { __itineraryAbort?: AbortController }).__itineraryAbort = abort;
+		const { signal } = abort;
+
+		const dayCount = cards.length;
+		const lastIndex = dayCount - 1;
+		const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+		let ticking = false;
+		let lockedScrollable: number | null = null;
+		let activeIndex = 0;
+		/** Nav button state — only updates when a day is seated, never mid-tear */
+		let navIndex = 0;
+		let animating = false;
+		let animRaf = 0;
+		let lastProgress = 0;
+		let prevRectTop = Number.POSITIVE_INFINITY;
+		let touchStartY: number | null = null;
+		let touchStartX: number | null = null;
+
+		const measureScrollable = () => Math.max(1, root.offsetHeight - sticky.offsetHeight);
+
+		const sectionMetrics = () => {
+			const rect = root.getBoundingClientRect();
+			const active = rect.top <= 0 && rect.bottom >= sticky.offsetHeight;
+
+			if (active) {
+				lockedScrollable ??= measureScrollable();
+			} else if (rect.top > 0) {
+				lockedScrollable = null;
+			}
+
+			const scrollable = lockedScrollable ?? measureScrollable();
+			// Before the section sticks, always treat as day 0
+			const progress = rect.top > 1 ? 0 : clamp(-rect.top / scrollable, 0, 1);
+			return { progress, scrollable, rect };
+		};
+
+		/** Entering from the section above → pin scroll to day 09. */
+		/** Instant jump — Lenis/CSS smooth scroll would otherwise re-play the tear via scroll. */
+		const hardScrollTo = (top: number) => {
+			const lenis = window.__lenis;
+			if (lenis) {
+				lenis.scrollTo(top, { immediate: true, force: true });
+				return;
+			}
+			const html = document.documentElement;
+			const body = document.body;
+			const prevHtml = html.style.scrollBehavior;
+			const prevBody = body.style.scrollBehavior;
+			html.style.scrollBehavior = 'auto';
+			body.style.scrollBehavior = 'auto';
+			window.scrollTo(0, top);
+			html.style.scrollBehavior = prevHtml;
+			body.style.scrollBehavior = prevBody;
+		};
+
+		const pinEntranceIfNeeded = () => {
+			const { progress, scrollable, rect } = sectionMetrics();
+			const enteredFromAbove = prevRectTop > 1 && rect.top <= 0;
+			prevRectTop = rect.top;
+
+			if (!enteredFromAbove || animating) return false;
+			if (progress <= 0.03) return false;
+			// Ignore jumps that skip past this section (e.g. header #rsvp CTA)
+			if (rect.bottom < sticky.offsetHeight) return false;
+			if (window.__bypassSectionPins) return false;
+
+			const sectionTop = window.scrollY + rect.top;
+			hardScrollTo(sectionTop);
+			lastProgress = 0;
+			paint(0);
+			return true;
+		};
+
+		const scrollToDay = (index: number) => {
+			const target = clamp(index, 0, lastIndex);
+			const { scrollable, rect } = sectionMetrics();
+			const sectionTop = window.scrollY + rect.top;
+			hardScrollTo(sectionTop + dayToProgress(target, lastIndex) * scrollable);
+		};
+
+		const clearPaperVars = (card: HTMLElement) => {
+			[
+				'--px',
+				'--py',
+				'--pz',
+				'--rx',
+				'--ry',
+				'--rz',
+				'--curl',
+				'--stack-y',
+				'--stack-s',
+				'--sheen-x',
+				'--sheen-o',
+				'--edge-o',
+				'--shadow',
+			].forEach((prop) => card.style.removeProperty(prop));
+			card.classList.remove('is-tearing', 'is-under', 'is-revealing', 'is-gone');
+		};
+
+		const applyPaper = (card: HTMLElement, t: number, direction: 1 | -1) => {
+			const pose = getPaperTransform(t, direction);
+			card.style.setProperty('--px', pose.px);
+			card.style.setProperty('--py', pose.py);
+			card.style.setProperty('--pz', pose.pz);
+			card.style.setProperty('--rx', pose.rx);
+			card.style.setProperty('--ry', pose.ry);
+			card.style.setProperty('--rz', pose.rz);
+			card.style.setProperty('--curl', pose.curl);
+			card.style.setProperty('--sheen-x', pose.sheenX);
+			card.style.setProperty('--sheen-o', pose.sheenO);
+			card.style.setProperty('--edge-o', pose.edgeO);
+			card.style.setProperty('--shadow', pose.shadow);
+			// Wait until peel is visibly underway — early toggles caused pre-tear flashes
+			card.classList.toggle('is-tearing', t > 0.1 && t < 0.98);
+			// Hide only once fully off — never fade opacity
+			card.classList.toggle('is-gone', t >= 0.98);
+		};
+
+		/**
+		 * Under-sheet depth. Keep the immediate next page flat (no jump when peel starts).
+		 * Deeper pages can sit slightly back for stack feel.
+		 */
+		const applyStackDepth = (card: HTMLElement, depth: number, revealing = false) => {
+			if (revealing || depth <= 1) {
+				card.style.setProperty('--stack-y', '0px');
+				card.style.setProperty('--stack-s', '1');
+				card.classList.toggle('is-under', depth > 0 && !revealing);
+				card.classList.toggle('is-revealing', revealing);
+				return;
+			}
+			const d = Math.min(depth, 2);
+			card.style.setProperty('--stack-y', `${(d - 1) * 5}px`);
+			card.style.setProperty('--stack-s', String(1 - (d - 1) * 0.012));
+			card.classList.add('is-under');
+			card.classList.remove('is-revealing');
+		};
+
+		const setNavBusy = (busy: boolean) => {
+			prevBtn?.classList.toggle('is-busy', busy);
+			nextBtn?.classList.toggle('is-busy', busy);
+		};
+
+		const setNavState = (index: number) => {
+			navIndex = clamp(index, 0, lastIndex);
+			if (prevBtn) {
+				prevBtn.disabled = navIndex <= 0;
+				prevBtn.setAttribute('aria-disabled', navIndex <= 0 ? 'true' : 'false');
+			}
+			if (nextBtn) {
+				nextBtn.disabled = navIndex >= lastIndex;
+				nextBtn.setAttribute('aria-disabled', navIndex >= lastIndex ? 'true' : 'false');
+			}
+		};
+
+		/**
+		 * Update arrow enabled state only when a sheet is clearly seated.
+		 * Mid-tear hysteresis stops prev/next from flickering around the handoff.
+		 */
+		const syncNavFromFloat = (floatIndex: number) => {
+			if (animating) return;
+			const tearIndex = Math.min(Math.floor(floatIndex + 1e-6), lastIndex);
+			const localT = tearIndex >= lastIndex ? 0 : clamp(floatIndex - tearIndex, 0, 1);
+
+			let seated = navIndex;
+			if (localT <= 0.08) seated = tearIndex;
+			else if (localT >= 0.92) seated = Math.min(tearIndex + 1, lastIndex);
+			else return;
+
+			if (seated !== navIndex) setNavState(seated);
+		};
+
+		const paintReduced = (index: number) => {
+			activeIndex = clamp(index, 0, lastIndex);
+			cards.forEach((card, i) => {
+				const on = i === activeIndex;
+				card.classList.toggle('is-active', on);
+				card.setAttribute('aria-hidden', on ? 'false' : 'true');
+				clearPaperVars(card);
+			});
+			setNavState(activeIndex);
+		};
+
+		/** Core stack paint from a day float (0 = day09 seated … N = last seated). */
+		const paintFloat = (floatIndex: number, direction: 1 | -1) => {
+			const tearIndex = Math.min(Math.floor(floatIndex + 1e-6), lastIndex);
+			const localT = tearIndex >= lastIndex ? 0 : clamp(floatIndex - tearIndex, 0, 1);
+			const interactive =
+				localT < 0.98 ? tearIndex : Math.min(tearIndex + 1, lastIndex);
+			const peeling = localT > 0.1 && localT < 0.98;
+
+			cards.forEach((card, i) => {
+				if (i < tearIndex) {
+					applyPaper(card, 1, direction);
+					applyStackDepth(card, 0, false);
+					card.style.zIndex = String(2 + i);
+					card.classList.remove('is-active', 'is-under', 'is-revealing');
+					card.setAttribute('aria-hidden', 'true');
+					return;
+				}
+
+				if (i === tearIndex) {
+					applyPaper(card, localT, direction);
+					applyStackDepth(card, 0, false);
+					card.style.zIndex = '60';
+					card.classList.remove('is-under', 'is-revealing');
+					const on = i === interactive;
+					card.classList.toggle('is-active', on);
+					card.setAttribute('aria-hidden', on ? 'false' : 'true');
+					return;
+				}
+
+				const underDepth = i - tearIndex;
+				const isNext = underDepth === 1;
+				const showingNext = peeling && isNext;
+				applyPaper(card, 0, direction);
+				applyStackDepth(card, underDepth, showingNext);
+				card.style.zIndex = String(40 - underDepth);
+				const on = i === interactive;
+				card.classList.toggle('is-active', on);
+				card.setAttribute('aria-hidden', on || showingNext ? 'false' : 'true');
+			});
+
+			activeIndex = interactive;
+			syncNavFromFloat(floatIndex);
+		};
+
+		const paint = (progress: number) => {
+			if (reduceMotion.matches) {
+				paintReduced(Math.round(progressToFloatIndex(progress, lastIndex)));
+				return;
+			}
+
+			const delta = progress - lastProgress;
+			const direction: 1 | -1 = delta >= -0.0005 ? 1 : -1;
+			if (Math.abs(delta) > 0.00005) lastProgress = progress;
+			paintFloat(progressToFloatIndex(progress, lastIndex), direction);
+		};
+
+		const update = () => {
+			ticking = false;
+			if (animating) return;
+			if (pinEntranceIfNeeded()) return;
+			const { progress, rect } = sectionMetrics();
+			// Still approaching from above — always show 09
+			if (rect.top > 1) {
+				paint(0);
+				return;
+			}
+			paint(progress);
+		};
+
+		const onScroll = () => {
+			if (ticking) return;
+			ticking = true;
+			requestAnimationFrame(update);
+		};
+
+		const onResize = () => {
+			lockedScrollable = null;
+			onScroll();
+		};
+
+		const finishNav = (target: number, dir: 1 | -1) => {
+			const endProgress = dayToProgress(target, lastIndex);
+			activeIndex = target;
+			paintFloat(target, dir);
+			scrollToDay(target);
+			lastProgress = endProgress;
+
+			// Hold the lock until scroll position matches — prevents a second tear from smooth-scroll catch-up
+			let frames = 0;
+			const settle = () => {
+				frames += 1;
+				const { progress } = sectionMetrics();
+				if (Math.abs(progress - endProgress) > 0.01 && frames < 45) {
+					hardScrollTo(
+						window.scrollY + root.getBoundingClientRect().top + endProgress * (lockedScrollable ?? measureScrollable()),
+					);
+					animRaf = requestAnimationFrame(settle);
+					return;
+				}
+				lastProgress = endProgress;
+				activeIndex = target;
+				paintFloat(target, dir);
+				animating = false;
+				setNavBusy(false);
+				setNavState(target);
+			};
+			animRaf = requestAnimationFrame(settle);
+		};
+
+		const goToDay = (index: number) => {
+			const target = clamp(index, 0, lastIndex);
+			if (animating) return;
+
+			const from = navIndex;
+			if (target === from) return;
+
+			const dir: 1 | -1 = target >= from ? 1 : -1;
+
+			if (reduceMotion.matches) {
+				paintReduced(target);
+				scrollToDay(target);
+				return;
+			}
+
+			cancelAnimationFrame(animRaf);
+			animating = true;
+			setNavBusy(true);
+			// Optimistic final state — no mid-flight disabled toggling
+			setNavState(target);
+
+			const liveFloat = progressToFloatIndex(sectionMetrics().progress, lastIndex);
+			let startFloat = liveFloat;
+			if (target > from) startFloat = Math.max(liveFloat, from);
+			else startFloat = Math.min(liveFloat, from + 0.999);
+			const endFloat = target;
+
+			if (Math.abs(endFloat - startFloat) < 0.001) {
+				finishNav(target, dir);
+				return;
+			}
+
+			const distance = Math.abs(endFloat - startFloat);
+			const duration = clamp(distance * 880, 720, 1100);
+			const start = performance.now();
+			const easePaper = (t: number) => t * t * (3 - 2 * t);
+
+			const step = (now: number) => {
+				const u = clamp((now - start) / duration, 0, 1);
+				paintFloat(startFloat + (endFloat - startFloat) * easePaper(u), dir);
+
+				if (u < 1) {
+					animRaf = requestAnimationFrame(step);
+					return;
+				}
+
+				finishNav(target, dir);
+			};
+
+			animRaf = requestAnimationFrame(step);
+		};
+
+		prevBtn?.addEventListener(
+			'click',
+			(event) => {
+				event.preventDefault();
+				if (animating) return;
+				goToDay(navIndex - 1);
+			},
+			{ signal },
+		);
+		nextBtn?.addEventListener(
+			'click',
+			(event) => {
+				event.preventDefault();
+				if (animating) return;
+				goToDay(navIndex + 1);
+			},
+			{ signal },
+		);
+
+		const inView = () => {
+			const { rect } = sectionMetrics();
+			return rect.top < window.innerHeight * 0.55 && rect.bottom > window.innerHeight * 0.35;
+		};
+
+		window.addEventListener(
+			'keydown',
+			(event) => {
+				if (animating || !inView()) return;
+				if (event.key === 'ArrowRight') {
+					if (navIndex >= lastIndex) return;
+					event.preventDefault();
+					goToDay(navIndex + 1);
+				} else if (event.key === 'ArrowLeft') {
+					if (navIndex <= 0) return;
+					event.preventDefault();
+					goToDay(navIndex - 1);
+				}
+			},
+			{ signal },
+		);
+
+		const stage = root.querySelector<HTMLElement>('[data-itinerary-stage]');
+		stage?.addEventListener(
+			'touchstart',
+			(event) => {
+				const touch = event.changedTouches[0];
+				if (!touch) return;
+				touchStartX = touch.clientX;
+				touchStartY = touch.clientY;
+			},
+			{ passive: true, signal },
+		);
+		stage?.addEventListener(
+			'touchend',
+			(event) => {
+				if (touchStartX == null || touchStartY == null || animating) return;
+				const touch = event.changedTouches[0];
+				if (!touch) return;
+				const dx = touch.clientX - touchStartX;
+				const dy = touch.clientY - touchStartY;
+				touchStartX = null;
+				touchStartY = null;
+				if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.25) return;
+				if (dx < 0) goToDay(navIndex + 1);
+				else goToDay(navIndex - 1);
+			},
+			{ passive: true, signal },
+		);
+
+		const syncFromScroll = () => paint(sectionMetrics().progress);
+		syncFromScroll();
+
+		/**
+		 * Navbar / hash → itinerary: smooth Lenis scroll (same feel as other links).
+		 * Never hard-jump here — that was killing the anchor animation.
+		 */
+		const scrollToItinerary = (behavior: ScrollBehavior | 'instant' = 'smooth') => {
+			const immediate = behavior === 'auto' || behavior === 'instant';
+			const lenis = window.__lenis;
+			const current = lenis ? lenis.scroll : window.scrollY;
+			// Land on day 09 (section top) — sticky runway makes element offsetTop unreliable
+			const top = current + root.getBoundingClientRect().top;
+
+			window.__bypassSectionPins = true;
+			const clearBypass = () => {
+				window.__bypassSectionPins = false;
+			};
+			window.setTimeout(clearBypass, immediate ? 0 : 1600);
+
+			const settleDay = () => {
+				lastProgress = 0;
+				activeIndex = 0;
+				paint(0);
+				setNavState(0);
+				clearBypass();
+			};
+
+			if (lenis) {
+				lenis.resize();
+				lenis.scrollTo(top, {
+					immediate,
+					duration: 1.15,
+					force: true,
+					onComplete: settleDay,
+				});
+				return;
+			}
+
+			window.scrollTo({
+				top,
+				left: 0,
+				behavior: immediate ? 'auto' : 'smooth',
+			});
+			window.setTimeout(settleDay, immediate ? 0 : 500);
+		};
+
+		document.querySelectorAll('a[href="#itinerary"]').forEach((link) => {
+			link.addEventListener(
+				'click',
+				(event) => {
+					event.preventDefault();
+					if (location.hash !== '#itinerary') {
+						history.pushState(null, '', '#itinerary');
+					}
+					scrollToItinerary('smooth');
+				},
+				{ capture: true, signal },
+			);
+		});
+
+		// Cold load on #itinerary — snap once (no need to animate from top of page twice)
+		if (root.id && location.hash === `#${root.id}`) {
+			requestAnimationFrame(() => scrollToItinerary('auto'));
+		}
+
+		window.addEventListener(
+			'hashchange',
+			() => {
+				if (root.id && location.hash === `#${root.id}`) {
+					scrollToItinerary('smooth');
+				}
+			},
+			{ signal },
+		);
+
+		window.addEventListener('scroll', onScroll, { passive: true, signal });
+		window.addEventListener('resize', onResize, { passive: true, signal });
+	}
+
+	document.querySelectorAll<HTMLElement>('[data-itinerary]').forEach(initItinerary);
+</script>

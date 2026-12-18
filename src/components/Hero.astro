@@ -46,10 +46,11 @@
 		box-sizing: border-box;
 		display: flex;
 		flex-direction: column;
-		/* Header + equal inset on L/R/B stay inside the first viewport */
-		height: calc(100svh - var(--header-height));
+		/* Fill first viewport under the transparent fixed header */
+		height: 100svh;
 		min-height: 28rem;
-		padding: 0 var(--page-inset) var(--page-inset);
+		margin-top: calc(var(--header-height) * -1);
+		padding: 0;
 		background: var(--color-white);
 	}
 

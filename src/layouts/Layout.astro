@@ -74,6 +74,9 @@ const ogImageURL = new URL('/og.jpg', canonicalURL);
 		{showIntro && <VideoIntro />}
 		<slot />
 		<script>
+			import '../scripts/smoothScroll';
+		</script>
+		<script>
 			/* Mobile tap = desktop hover: press state for [data-press] */
 			(() => {
 				const fineHover = window.matchMedia('(hover: hover) and (pointer: fine)');

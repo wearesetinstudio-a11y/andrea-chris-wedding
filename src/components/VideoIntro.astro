@@ -72,13 +72,23 @@
 			event.preventDefault();
 		};
 
+		const jumpToTop = () => {
+			const lenis = window.__lenis;
+			if (lenis) {
+				lenis.scrollTo(0, { immediate: true, force: true });
+				return;
+			}
+			window.scrollTo(0, 0);
+		};
+
 		const lockScroll = () => {
 			if ('scrollRestoration' in history) {
 				history.scrollRestoration = 'manual';
 			}
-			window.scrollTo(0, 0);
+			jumpToTop();
 			document.documentElement.classList.add('intro-active');
 			document.body.classList.add('intro-active');
+			window.__lenis?.stop();
 			window.addEventListener('wheel', preventScrollEvent, { passive: false });
 			window.addEventListener('touchmove', preventScrollEvent, { passive: false });
 			window.addEventListener('keydown', preventScrollKey, { passive: false });
@@ -92,7 +102,8 @@
 			document.body.classList.remove('intro-active');
 			document.documentElement.style.removeProperty('--scrollbar-compensation');
 			// Always reveal the site from the hero
-			window.scrollTo(0, 0);
+			jumpToTop();
+			window.__lenis?.start();
 		};
 
 		const removeIntro = () => {

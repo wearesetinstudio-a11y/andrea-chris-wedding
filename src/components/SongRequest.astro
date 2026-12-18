@@ -12,7 +12,7 @@ const playlistId = import.meta.env.SPOTIFY_PLAYLIST_ID ?? '';
 	<div class="song-request__inner">
 		<header class="song-request__header">
 			<h2 id="song-request-title" class="song-request__title" data-reveal>
-				Sugiere la canción
+				La pista es de todos
 			</h2>
 			<p
 				class="song-request__subtitle"
@@ -20,7 +20,16 @@ const playlistId = import.meta.env.SPOTIFY_PLAYLIST_ID ?? '';
 				data-reveal-group="song-request"
 				style="--reveal-delay: 80ms"
 			>
-				Busca tu favorita y agrégala a la playlist de la fiesta. ¡Queremos bailar con ustedes!
+				¡Ayúdanos a crear la playlist de nuestra boda!
+			</p>
+			<p
+				class="song-request__disclaimer"
+				data-reveal
+				data-reveal-group="song-request"
+				style="--reveal-delay: 100ms"
+			>
+				*Al solicitar una canción, aceptas los términos y condiciones de quedarte hasta el
+				final.
 			</p>
 		</header>
 
@@ -179,6 +188,17 @@ const playlistId = import.meta.env.SPOTIFY_PLAYLIST_ID ?? '';
 		text-align: center;
 	}
 
+	.song-request__disclaimer {
+		margin: 0;
+		max-width: 28rem;
+		font-family: var(--font-sans);
+		font-size: 0.75rem;
+		font-weight: 400;
+		line-height: 1.45;
+		color: rgb(255 255 255 / 55%);
+		text-align: center;
+	}
+
 	.song-request__stack {
 		display: flex;
 		flex-direction: column;
@@ -236,7 +256,7 @@ const playlistId = import.meta.env.SPOTIFY_PLAYLIST_ID ?? '';
 		margin: 0;
 		padding: 0.95rem 2.75rem 0.95rem 2.75rem;
 		border: 1px solid rgb(255 255 255 / 22%);
-		border-radius: 0;
+		border-radius: var(--radius-button);
 		background: rgb(0 0 0 / 22%);
 		color: #fff;
 		font-family: var(--font-sans);
@@ -270,7 +290,7 @@ const playlistId = import.meta.env.SPOTIFY_PLAYLIST_ID ?? '';
 		margin: 0;
 		padding: 0;
 		border: 0;
-		border-radius: 0;
+		border-radius: var(--radius-button);
 		background: transparent;
 		color: rgb(255 255 255 / 55%);
 	}
@@ -405,7 +425,7 @@ const playlistId = import.meta.env.SPOTIFY_PLAYLIST_ID ?? '';
 		margin: 0;
 		padding: 0;
 		border: 0;
-		border-radius: 0;
+		border-radius: var(--radius-button);
 		overflow: hidden;
 		background: rgb(255 255 255 / 10%);
 		color: #fff;
@@ -520,7 +540,7 @@ const playlistId = import.meta.env.SPOTIFY_PLAYLIST_ID ?? '';
 		margin: 0;
 		padding: 0;
 		border: 0;
-		border-radius: 0;
+		border-radius: var(--radius-button);
 		background: var(--song-add);
 		color: #fff;
 		transition:

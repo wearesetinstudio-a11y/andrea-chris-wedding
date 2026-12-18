@@ -15,8 +15,12 @@ const {
 } = Astro.props;
 ---
 
-<section class="rsvp" aria-label="Chat de confirmación" data-wedding-rsvp>
-	<div id="rsvp" class="rsvp__anchor" aria-hidden="true"></div>
+<section
+	id="rsvp"
+	class="rsvp"
+	aria-label="Chat de confirmación"
+	data-wedding-rsvp
+>
 
 	<div class="rsvp__shell">
 		<figure class="rsvp__photo">
@@ -511,28 +515,73 @@ const {
 		renderAttendanceControls();
 	}
 
-	/** Pin the whole RSVP section into the viewport (title + thread + controls). */
-	function pinSectionInViewport(behavior = 'smooth') {
-		const top = root.getBoundingClientRect().top + window.scrollY;
-		window.scrollTo({ top, left: 0, behavior });
-	}
+	/**
+	 * Scroll RSVP into view via Lenis — never mix with native hash jumps.
+	 * Use viewport math (not element offsetTop): sticky runway sections make
+	 * Lenis' HTMLElement targeting land short of the real position.
+	 */
+	function scrollToRsvp(behavior = 'smooth') {
+		const immediate = behavior === 'auto' || behavior === 'instant';
+		const lenis = window.__lenis;
+		const current = lenis ? lenis.scroll : window.scrollY;
+		const top = current + root.getBoundingClientRect().top;
 
-	function maybePinFromHash() {
-		const hash = window.location.hash;
-		if (hash === '#contact' || hash === '#rsvp') {
-			pinSectionInViewport('smooth');
+		window.__bypassSectionPins = true;
+		const clearBypass = () => {
+			window.__bypassSectionPins = false;
+		};
+		// Safety: always clear even if Lenis cancels onComplete mid-flight
+		window.setTimeout(clearBypass, immediate ? 0 : 1600);
+
+		if (lenis) {
+			lenis.resize();
+			lenis.scrollTo(top, {
+				immediate,
+				duration: 1.15,
+				force: true,
+				onComplete: clearBypass,
+			});
+			return;
 		}
+		window.scrollTo({
+			top,
+			left: 0,
+			behavior: immediate ? 'auto' : 'smooth',
+		});
 	}
 
-	document.querySelectorAll('a[href="#contact"], a[href="#rsvp"]').forEach((link) => {
-		link.addEventListener('click', () => {
-			requestAnimationFrame(() => pinSectionInViewport('smooth'));
-		});
+	document.querySelectorAll('a[href="#rsvp"]').forEach((link) => {
+		link.addEventListener(
+			'click',
+			(event) => {
+				// Capture + preventDefault so Lenis anchors / native hash jumps
+				// don't fight sticky-section scroll math.
+				event.preventDefault();
+				if (window.location.hash !== '#rsvp') {
+					history.pushState(null, '', '#rsvp');
+				}
+				scrollToRsvp('smooth');
+			},
+			true,
+		);
 	});
 
-	window.addEventListener('hashchange', maybePinFromHash);
-	if (window.location.hash === '#contact' || window.location.hash === '#rsvp') {
-		requestAnimationFrame(() => pinSectionInViewport('auto'));
+	function scrollIfRsvpHash(behavior = 'auto') {
+		if (window.location.hash === '#rsvp') scrollToRsvp(behavior);
+	}
+
+	window.addEventListener('hashchange', () => scrollIfRsvpHash('smooth'));
+
+	if (document.body.classList.contains('intro-active')) {
+		window.addEventListener(
+			'wedding:intro-finished',
+			() => {
+				requestAnimationFrame(() => scrollIfRsvpHash('auto'));
+			},
+			{ once: true },
+		);
+	} else {
+		requestAnimationFrame(() => scrollIfRsvpHash('auto'));
 	}
 
 	void boot();
@@ -556,15 +605,6 @@ const {
 		background: var(--rsvp-bg);
 		color: var(--rsvp-text);
 		scroll-margin-top: 0;
-	}
-
-	.rsvp__anchor {
-		position: absolute;
-		top: 0;
-		left: 0;
-		width: 1px;
-		height: 1px;
-		pointer-events: none;
 	}
 
 	.rsvp__shell {
@@ -650,7 +690,7 @@ const {
 		font-size: 0.9375rem;
 		font-weight: 400;
 		line-height: 1.4;
-		border-radius: 2px;
+		border-radius: var(--radius-button);
 		animation: rsvp-in 0.35s ease both;
 	}
 
@@ -773,6 +813,7 @@ const {
 		min-width: 0;
 		padding: 0.85rem 0.85rem;
 		border: 1px solid var(--rsvp-control-border);
+		border-radius: var(--radius-button);
 		background: transparent;
 		color: var(--rsvp-text);
 		font-family: var(--font-sans);
@@ -855,6 +896,7 @@ const {
 		align-self: stretch;
 		min-height: 3.1rem;
 		border: 0;
+		border-radius: var(--radius-button);
 		background: var(--rsvp-arrow-idle);
 		color: var(--rsvp-ink);
 		transition:
@@ -908,6 +950,7 @@ const {
 		min-width: 0;
 		padding: 0.85rem 1rem;
 		border: 1px solid var(--rsvp-control-border);
+		border-radius: var(--radius-button);
 		background: transparent;
 		color: var(--rsvp-text);
 		font-family: var(--font-sans);
@@ -927,6 +970,7 @@ const {
 		width: 3.1rem;
 		min-height: 3.1rem;
 		border: 1px solid var(--rsvp-control-border);
+		border-radius: var(--radius-button);
 		background: var(--rsvp-bubble);
 		color: var(--rsvp-text);
 		font-size: 1.15rem;

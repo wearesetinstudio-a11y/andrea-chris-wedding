@@ -3,7 +3,7 @@ import ConfirmButton from './ConfirmButton.astro';
 import MusicPlayerBadge from './MusicPlayerBadge.astro';
 
 const navLinks = [
-	{ href: '#boquete', label: 'Nuestra Boda' },
+	{ href: '#invitacion', label: 'Invitación' },
 	{ href: '#itinerary', label: 'Itinerario' },
 	{ href: '#playlist', label: 'Playlist' },
 	{ href: '#faq', label: 'Detalles' },
@@ -81,9 +81,18 @@ const navLinks = [
 		top: 0;
 		z-index: 20;
 		background: var(--color-white);
+		color: var(--color-accent);
 		transform: translateY(0);
-		transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+		transition:
+			transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+			background-color 0.3s ease,
+			color 0.3s ease;
 		will-change: transform;
+	}
+
+	.site-header.is-over-hero:not(.is-open) {
+		background: transparent;
+		color: var(--color-white);
 	}
 
 	.site-header.is-hidden {
@@ -97,6 +106,7 @@ const navLinks = [
 		flex-direction: column;
 		transform: none;
 		background: var(--color-white);
+		color: var(--color-accent);
 	}
 
 	.site-header__bar {
@@ -107,6 +117,11 @@ const navLinks = [
 		min-height: var(--header-height);
 		padding: 0.85rem var(--page-inset);
 		background: var(--color-white);
+		transition: background-color 0.3s ease;
+	}
+
+	.site-header.is-over-hero:not(.is-open) .site-header__bar {
+		background: transparent;
 	}
 
 	.site-header__logo {
@@ -118,6 +133,11 @@ const navLinks = [
 	.site-header__logo img {
 		width: auto;
 		height: 0.95rem;
+		transition: filter 0.3s ease;
+	}
+
+	.site-header.is-over-hero:not(.is-open) .site-header__logo img {
+		filter: brightness(0) invert(1);
 	}
 
 	.site-header__nav {
@@ -130,9 +150,11 @@ const navLinks = [
 		display: inline-block;
 		font-size: 0.9375rem;
 		font-weight: 500;
+		color: inherit;
 		transition:
 			opacity 0.2s ease,
-			transform 0.2s ease;
+			transform 0.2s ease,
+			color 0.3s ease;
 	}
 
 	@media (hover: hover) and (pointer: fine) {
@@ -174,8 +196,15 @@ const navLinks = [
 		height: 2rem;
 		padding: 0;
 		border: 0;
+		border-radius: var(--radius-button);
 		background: transparent;
-		color: var(--color-accent);
+		color: inherit;
+		transition: color 0.3s ease;
+	}
+
+	.site-header__music :global(.music-eq) {
+		color: inherit;
+		transition: color 0.3s ease;
 	}
 
 	.site-header__menu-icon {
@@ -321,8 +350,27 @@ const navLinks = [
 	const header = document.querySelector<HTMLElement>('[data-header]');
 	const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
 	const drawer = document.querySelector<HTMLElement>('[data-menu-drawer]');
+	const hero = document.querySelector<HTMLElement>('[data-hero]');
 
 	if (header && toggle && drawer) {
+		const syncHeaderHidden = () => {
+			document.documentElement.classList.toggle(
+				'header-hidden',
+				header.classList.contains('is-hidden'),
+			);
+		};
+
+		const syncOverHero = () => {
+			if (!hero) {
+				header.classList.remove('is-over-hero');
+				return;
+			}
+
+			const heroBottom = hero.getBoundingClientRect().bottom;
+			const overHero = heroBottom > header.offsetHeight * 0.55;
+			header.classList.toggle('is-over-hero', overHero);
+		};
+
 		const setOpen = (open: boolean) => {
 			if (open) header.classList.remove('is-hidden');
 
@@ -331,6 +379,7 @@ const navLinks = [
 			drawer.setAttribute('aria-hidden', open ? 'false' : 'true');
 			toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
 			toggle.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
+			syncHeaderHidden();
 		};
 
 		toggle.addEventListener('click', () => {
@@ -360,6 +409,8 @@ const navLinks = [
 				ticking = false;
 				const y = window.scrollY;
 
+				syncOverHero();
+
 				if (header.classList.contains('is-open')) {
 					lastY = y;
 					return;
@@ -373,10 +424,14 @@ const navLinks = [
 					header.classList.remove('is-hidden');
 				}
 
+				syncHeaderHidden();
 				lastY = y;
 			});
 		};
 
+		syncOverHero();
+		syncHeaderHidden();
 		window.addEventListener('scroll', onScroll, { passive: true });
+		window.addEventListener('resize', syncOverHero, { passive: true });
 	}
 </script>

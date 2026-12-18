@@ -88,6 +88,16 @@
 		box-sizing: border-box;
 	}
 
+	/*
+	 * When the header hides on scroll-down it leaves a ghost band if sticky
+	 * still offsets by --header-height — the rising letter then clips under
+	 * that empty bar. Reclaim the full viewport while the header is away.
+	 */
+	:global(html.header-hidden) .letter-pull__sticky {
+		top: 0;
+		height: 100svh;
+	}
+
 	.letter-pull__grid {
 		display: grid;
 		grid-template-columns: 1fr;
@@ -132,6 +142,7 @@
 		justify-content: center;
 		margin-top: 1.25rem;
 		padding: 0.85rem 1.15rem;
+		border-radius: var(--radius-button);
 		background: var(--color-button);
 		color: var(--color-white);
 		font-family: var(--font-sans);
@@ -201,8 +212,8 @@
 	.letter-pull__clip {
 		position: relative;
 		flex: 0 0 auto;
-		width: min(88vw, 24rem);
-		aspect-ratio: 940 / 1500;
+		width: min(70.4vw, 19.2rem);
+		aspect-ratio: 940 / 1520;
 		overflow: hidden;
 		display: flex;
 		align-items: flex-end;
@@ -225,9 +236,9 @@
 		}
 
 		.letter-pull__clip {
-			/* Same visual size as before; slightly less empty headroom above */
-			width: min(88vw, 24rem);
-			aspect-ratio: 940 / 1320;
+			/* Keep enough headroom so the fully-pulled letter top isn't clipped */
+			width: min(70.4vw, 19.2rem);
+			aspect-ratio: 940 / 1520;
 		}
 
 		.letter-pull__tilt {
@@ -281,8 +292,8 @@
 
 	/*
 	 * Letter sits between back (z-10) and front pocket (z-30).
-	 * --pull 1→0 maps tucked → drawn. End rests with PANAMONTE just
-	 * above the pocket lip (card bottom still tucked inside).
+	 * --pull 1→0 maps tucked → drawn. Peak rise is capped so the card
+	 * top stays inside the clip (no hard cut under the header band).
 	 */
 	.letter-pull__letter {
 		position: absolute;
@@ -291,7 +302,7 @@
 		top: 0;
 		width: 90%;
 		height: auto;
-		transform: translate3d(-50%, calc(-40% + var(--pull, 1) * 62%), 0);
+		transform: translate3d(-50%, calc(-32% + var(--pull, 1) * 54%), 0);
 		filter: drop-shadow(0 6px 10px rgb(16 30 11 / 10%));
 		will-change: transform;
 		pointer-events: none;
@@ -345,11 +356,11 @@
 		}
 
 		.letter-pull__letter {
-			transform: translate3d(-50%, calc(-40% + var(--pull, 1) * 62%), 0);
+			transform: translate3d(-50%, calc(-32% + var(--pull, 1) * 54%), 0);
 		}
 
 		.letter-pull__clip {
-			width: min(100%, 38rem);
+			width: min(100%, 30.4rem);
 		}
 	}
 
@@ -374,13 +385,13 @@
 		}
 
 		.letter-pull__clip {
-			width: min(100%, 46rem);
+			width: min(100%, 36.8rem);
 		}
 	}
 
 	@media (max-height: 700px) and (min-width: 768px) {
 		.letter-pull__clip {
-			width: min(100%, 30rem);
+			width: min(100%, 24rem);
 		}
 	}
 
@@ -498,12 +509,20 @@
 			const sectionTop = window.scrollY + rect.top;
 			tapLockUntil = now + 1200;
 
+			const scrollSmooth = (top: number) => {
+				const lenis = window.__lenis;
+				if (lenis) {
+					lenis.scrollTo(top, { duration: 1.15 });
+					return;
+				}
+				window.scrollTo({ top, behavior: 'smooth' });
+			};
+
 			if (progress < 0.92) {
-				const target = sectionTop - header + scrollable;
-				window.scrollTo({ top: target, behavior: 'smooth' });
+				scrollSmooth(sectionTop - header + scrollable);
 			} else {
 				// Already open — tuck by scrolling back to the start of the sticky runway
-				window.scrollTo({ top: sectionTop - header, behavior: 'smooth' });
+				scrollSmooth(sectionTop - header);
 			}
 		};
 
