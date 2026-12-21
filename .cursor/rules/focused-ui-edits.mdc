@@ -1,0 +1,14 @@
+---
+description: Keep small UI and copy edits narrow to save tokens
+alwaysApply: true
+---
+
+# Focused UI edits
+
+For a small CSS, layout, spacing, typography, or copy change, go straight to the files that own it.
+
+- Read the relevant component, style, or dictionary first.
+- Skip whole-repo globs, old chat transcripts, and web search unless those files do not contain the answer.
+- Change only what the request asks for.
+- Do not open the browser or take screenshots. The user checks the result.
+- Finish with a short note of what changed.

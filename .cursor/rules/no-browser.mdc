@@ -1,0 +1,13 @@
+---
+description: Do not open the browser unless the user explicitly asks
+alwaysApply: true
+---
+
+# No automatic browser
+
+The user checks the visual result themselves. Do not open or control the browser unless the current message explicitly asks for it.
+
+- Do not call browser tools: navigate, snapshot, click, screenshot, CDP, or device emulation.
+- Do not start the dev server just to preview a change.
+- If a hook blocks the browser, continue without it and describe what changed in the code.
+- Open the browser only when the user asks, for example "open the browser", "check in the browser", or "sprawdź w przeglądarce".

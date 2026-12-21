@@ -1,0 +1,14 @@
+---
+description: Do not capture browser screenshots unless the user explicitly asks
+alwaysApply: true
+---
+
+# No automatic screenshots
+
+Browser screenshots are billed as image tokens and burn credits quickly. Do not take them unless the user explicitly asks for a screenshot in the current message.
+
+- Do not call `browser_take_screenshot`.
+- Do not call CDP `Page.captureScreenshot`.
+- Do not read screenshot files the agent created for visual checks.
+- Images the user attached may still be read.
+- A hook blocks screenshot captures by default. If a capture is denied, continue without it.

@@ -28,14 +28,8 @@ export const itineraryDays: ItineraryDay[] = [
 		label: 'The Night Before',
 		weekday: 'Viernes',
 		description:
-			'Para quienes ya se encuentren en Boquete y deseen acompañarnos, nos encantaría comenzar este fin de semana compartiendo una cena y brindando por todo lo que está por venir.',
+			'Estaremos en Boquete Brewing Company tomando unas cervezas y calentando motores para el gran día. Llégate!',
 		events: [
-			{
-				time: '7:00 p. m.',
-				title: 'Welcome Dinner',
-				venue: 'Restaurante Retrogusto',
-				mapUrl: 'https://maps.google.com/?q=Restaurante+Retrogusto+Boquete',
-			},
 			{
 				time: '9:00 p. m.',
 				title: 'After Dinner Drinks',

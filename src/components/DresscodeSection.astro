@@ -1,16 +1,15 @@
 ---
 /**
- * Dress code palette — color columns stretch to reveal outfit photos.
- * Desktop: hover. Mobile: tap. Idle: auto-advance every 3s.
+ * Dress code palette — the active color stretches to reveal an outfit photo.
+ * Desktop: horizontal hover. Mobile: vertical tap. Idle: auto-advance every 3s.
  */
-const fallbackImages = ['/images/terracota.webp', '/images/mocca.webp'] as const;
-
 const colors = [
 	{ name: 'Terracota', hex: '#BF4939', image: '/images/terracota.webp' },
 	{ name: 'Mocca', hex: '#583326', image: '/images/mocca.webp' },
-	{ name: 'Olive', hex: '#A2A384', image: fallbackImages[0] },
-	{ name: 'Green', hex: '#333C2B', image: fallbackImages[1] },
-	{ name: 'Coffee', hex: '#A89284', image: fallbackImages[0] },
+	{ name: 'Olive', hex: '#A2A384', image: '/images/olive.webp' },
+	{ name: 'Green', hex: '#333C2B', image: '/images/green.webp' },
+	{ name: 'Coffee', hex: '#A89284', image: '/images/coffee.webp' },
+	{ name: 'Cream', hex: '#E7D9D0', image: '/images/cream.webp' },
 ] as const;
 ---
 
@@ -23,8 +22,7 @@ const colors = [
 			data-reveal-group="dresscode"
 			style="--reveal-delay: 80ms"
 		>
-			Te invitamos a inspirarte en nuestra paleta de colores para acompañarnos en este día
-			tan especial.
+			Te invitamos a inspirarte en nuestra paleta de colores.
 		</p>
 	</header>
 
@@ -65,6 +63,8 @@ const colors = [
 
 <style>
 	.dresscode {
+		--dresscode-row: max(2.65rem, 12.45vw);
+		--dresscode-open: 89.06vw;
 		background: var(--color-white);
 		color: var(--color-accent);
 	}
@@ -100,25 +100,24 @@ const colors = [
 
 	.dresscode__palette {
 		display: flex;
+		flex-direction: column;
 		width: 100%;
-		height: clamp(22rem, 108vw, 26.5rem);
 		margin: 0;
 		padding: 0;
 		overflow: hidden;
 		list-style: none;
-		background: #1a1f16;
+		background: var(--color-white);
 	}
 
 	.dresscode__item {
 		display: flex;
-		flex: 1 1 0;
-		min-width: 0;
-		height: 100%;
-		transition: flex-grow 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+		width: 100%;
+		height: var(--dresscode-row);
+		transition: height 0.72s cubic-bezier(0.22, 1, 0.36, 1);
 	}
 
 	.dresscode__item:has(.dresscode__swatch.is-active) {
-		flex-grow: 7.4;
+		height: var(--dresscode-open);
 	}
 
 	.dresscode__swatch {
@@ -141,7 +140,7 @@ const colors = [
 		height: 100%;
 		max-width: none;
 		object-fit: cover;
-		object-position: center 22%;
+		object-position: center 36%;
 		opacity: 0;
 		transition: none;
 		pointer-events: none;
@@ -154,24 +153,23 @@ const colors = [
 	.dresscode__label {
 		position: absolute;
 		z-index: 1;
-		left: 50%;
-		bottom: 1.15rem;
+		left: 1.05rem;
+		top: 50%;
 		font-family: var(--font-sans);
-		font-size: 0.92rem;
+		font-size: 1rem;
 		font-weight: 500;
 		letter-spacing: 0.01em;
 		line-height: 1;
 		white-space: nowrap;
-		writing-mode: vertical-rl;
-		transform: translateX(-50%) rotate(180deg);
+		transform: translateY(-50%);
 		text-shadow: 0 1px 10px rgb(0 0 0 / 28%);
 		pointer-events: none;
 	}
 
 	.dresscode__swatch.is-active .dresscode__label {
-		left: 0.85rem;
-		bottom: 1.35rem;
-		transform: rotate(180deg);
+		top: auto;
+		bottom: 1.05rem;
+		transform: none;
 	}
 
 	.dresscode__note {
@@ -209,47 +207,50 @@ const colors = [
 		}
 
 		.dresscode__palette {
+			flex-direction: row;
+			width: 100%;
 			height: clamp(30rem, 42vw, 42rem);
+			margin: 0;
+		}
+
+		.dresscode__photo {
+			object-position: center 22%;
+		}
+
+		.dresscode__item,
+		.dresscode__item:has(.dresscode__swatch.is-active) {
+			flex: 1 1 0;
+			width: auto;
+			height: 100%;
+			min-width: 0;
+			transition: flex-grow 0.72s cubic-bezier(0.22, 1, 0.36, 1);
 		}
 
 		.dresscode__item:has(.dresscode__swatch.is-active) {
-			flex-grow: 2.2;
+			flex-grow: 2.55;
 		}
 
 		.dresscode__label,
 		.dresscode__swatch.is-active .dresscode__label {
 			left: 50%;
+			top: auto;
 			bottom: 1.55rem;
 			font-size: 0.875rem;
 			font-weight: 500;
-			writing-mode: horizontal-tb;
 			transform: translateX(-50%);
 		}
 
 		.dresscode__note {
-			max-width: none;
 			padding: 2.75rem 1.5rem 6.5rem;
 			font-size: 0.8125rem;
 			line-height: 1.45;
-			text-align: center;
-			color: #8a8a8a;
 		}
 	}
 
 	@media (hover: hover) and (pointer: fine) {
-		.dresscode__palette:has(.dresscode__swatch:hover) .dresscode__item,
-		.dresscode__palette:has(.dresscode__swatch:focus-visible) .dresscode__item {
-			flex-grow: 1;
-		}
-
 		.dresscode__palette:has(.dresscode__swatch:hover) .dresscode__photo,
 		.dresscode__palette:has(.dresscode__swatch:focus-visible) .dresscode__photo {
 			opacity: 0;
-		}
-
-		.dresscode__palette .dresscode__item:has(.dresscode__swatch:hover),
-		.dresscode__palette .dresscode__item:has(.dresscode__swatch:focus-visible) {
-			flex-grow: 7.4;
 		}
 
 		.dresscode__palette:has(.dresscode__swatch:hover) .dresscode__swatch:hover .dresscode__photo,
@@ -257,24 +258,45 @@ const colors = [
 			opacity: 1;
 		}
 
+		.dresscode__palette:has(.dresscode__swatch:hover) .dresscode__item,
+		.dresscode__palette:has(.dresscode__swatch:focus-visible) .dresscode__item {
+			height: var(--dresscode-row);
+		}
+
+		.dresscode__palette .dresscode__item:has(.dresscode__swatch:hover),
+		.dresscode__palette .dresscode__item:has(.dresscode__swatch:focus-visible) {
+			height: var(--dresscode-open);
+		}
+
 		.dresscode__swatch:hover .dresscode__label,
 		.dresscode__swatch:focus-visible .dresscode__label {
-			left: 0.85rem;
-			bottom: 1.35rem;
-			transform: rotate(180deg);
+			top: auto;
+			bottom: 1.05rem;
+			transform: none;
 		}
 
 		@media (min-width: 768px) {
+			.dresscode__palette:has(.dresscode__swatch:hover) .dresscode__item,
+			.dresscode__palette:has(.dresscode__swatch:focus-visible) .dresscode__item,
 			.dresscode__palette .dresscode__item:has(.dresscode__swatch:hover),
 			.dresscode__palette .dresscode__item:has(.dresscode__swatch:focus-visible) {
-				flex-grow: 2.2;
+				height: 100%;
+			}
+
+			.dresscode__palette:has(.dresscode__swatch:hover) .dresscode__item,
+			.dresscode__palette:has(.dresscode__swatch:focus-visible) .dresscode__item {
+				flex-grow: 1;
+			}
+
+			.dresscode__palette .dresscode__item:has(.dresscode__swatch:hover),
+			.dresscode__palette .dresscode__item:has(.dresscode__swatch:focus-visible) {
+				flex-grow: 2.55;
 			}
 
 			.dresscode__swatch:hover .dresscode__label,
 			.dresscode__swatch:focus-visible .dresscode__label {
 				left: 50%;
 				bottom: 1.55rem;
-				writing-mode: horizontal-tb;
 				transform: translateX(-50%);
 			}
 		}

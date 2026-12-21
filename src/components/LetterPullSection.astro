@@ -203,7 +203,7 @@
 		position: relative;
 		flex: 0 0 auto;
 		width: min(70.4vw, 19.2rem);
-		aspect-ratio: 940 / 1520;
+		aspect-ratio: 940 / 1560;
 		overflow: hidden;
 		display: flex;
 		align-items: flex-end;
@@ -230,7 +230,7 @@
 		.letter-pull__clip {
 			/* Keep enough headroom so the fully-pulled letter top isn't clipped */
 			width: min(70.4vw, 19.2rem);
-			aspect-ratio: 940 / 1520;
+			aspect-ratio: 940 / 1560;
 		}
 
 		.letter-pull__tilt {
@@ -284,8 +284,8 @@
 
 	/*
 	 * Letter sits between back (z-10) and front pocket (z-30).
-	 * --pull 1→0 maps tucked → drawn. Peak rise is capped so the card
-	 * top stays inside the clip (no hard cut under the header band).
+	 * --pull 1→0 maps tucked → drawn. End rests high enough that
+	 * PANAMONTE and CHIRIQUI sit clearly above the pocket lip.
 	 */
 	.letter-pull__letter {
 		position: absolute;
@@ -294,7 +294,7 @@
 		top: 0;
 		width: 90%;
 		height: auto;
-		transform: translate3d(-50%, calc(-32% + var(--pull, 1) * 54%), 0);
+		transform: translate3d(-50%, calc(-40% + var(--pull, 1) * 62%), 0);
 		filter: drop-shadow(0 6px 10px rgb(16 30 11 / 10%));
 		will-change: transform;
 		pointer-events: none;
@@ -348,7 +348,7 @@
 		}
 
 		.letter-pull__letter {
-			transform: translate3d(-50%, calc(-32% + var(--pull, 1) * 54%), 0);
+			transform: translate3d(-50%, calc(-40% + var(--pull, 1) * 62%), 0);
 		}
 
 		.letter-pull__clip {

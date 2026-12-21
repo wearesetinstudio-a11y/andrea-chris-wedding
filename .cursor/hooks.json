@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "hooks": {
+    "beforeSubmitPrompt": [
+      {
+        "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File .cursor/hooks/guard-browser.ps1",
+        "timeout": 10
+      }
+    ],
+    "preToolUse": [
+      {
+        "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File .cursor/hooks/guard-browser.ps1",
+        "matcher": "CallDynamicTool|GetDynamicTools|browser_|MCP:browser_",
+        "timeout": 10,
+        "failClosed": true
+      }
+    ],
+    "beforeMCPExecution": [
+      {
+        "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File .cursor/hooks/guard-browser.ps1",
+        "timeout": 10,
+        "failClosed": true
+      }
+    ]
+  }
+}

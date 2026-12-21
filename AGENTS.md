@@ -1,3 +1,11 @@
+## Browser and screenshots
+
+The user checks the visual result. Do not open the browser or capture screenshots unless the current message explicitly asks for it. A project hook blocks browser tools by default.
+
+## Small UI edits
+
+For a small CSS, layout, or copy change, go straight to the files that own it. Skip whole-repo searches, old chat transcripts, and web search unless those files do not contain the answer.
+
 ## Development
 
 When starting the dev server, use background mode:
