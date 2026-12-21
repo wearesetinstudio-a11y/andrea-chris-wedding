@@ -183,7 +183,6 @@ const calendarYear = itineraryDays[0]?.year ?? '2027';
 		align-items: center;
 		justify-content: center;
 		height: 100svh;
-		height: 100dvh;
 		width: 100%;
 		/* Clip only at the viewport edge so torn sheets can leave the calendar */
 		overflow: hidden;
@@ -192,10 +191,6 @@ const calendarYear = itineraryDays[0]?.year ?? '2027';
 			var(--page-inset)
 			clamp(0.5rem, 1.5vh, 1rem);
 		box-sizing: border-box;
-	}
-
-	:global(html.header-hidden) .itinerary__sticky {
-		padding-top: clamp(0.35rem, 1.2vh, 0.75rem);
 	}
 
 	.itinerary__frame {
@@ -643,7 +638,7 @@ const calendarYear = itineraryDays[0]?.year ?? '2027';
 
 		.itinerary__pages {
 			/* Shorter pad so title + card + arrows fit in dvh */
-			--page-min-h: clamp(18.5rem, 48dvh, 23rem);
+			--page-min-h: clamp(18.5rem, 48svh, 23rem);
 		}
 
 		.itinerary__stage {
@@ -702,7 +697,7 @@ const calendarYear = itineraryDays[0]?.year ?? '2027';
 
 	@media (max-height: 720px) {
 		.itinerary__pages {
-			--page-min-h: clamp(17.5rem, 48dvh, 23rem);
+			--page-min-h: clamp(17.5rem, 48svh, 23rem);
 		}
 
 		.itinerary-card__day {

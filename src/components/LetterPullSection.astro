@@ -69,7 +69,7 @@
 <style>
 	.letter-pull {
 		position: relative;
-		height: 300vh;
+		height: 300svh;
 		background: var(--color-surface);
 	}
 
@@ -86,16 +86,6 @@
 		/* Match FAQ / Footer / RSVP horizontal inset; keep clear space above next section */
 		padding: 0.75rem 1.15rem 2rem;
 		box-sizing: border-box;
-	}
-
-	/*
-	 * When the header hides on scroll-down it leaves a ghost band if sticky
-	 * still offsets by --header-height — the rising letter then clips under
-	 * that empty bar. Reclaim the full viewport while the header is away.
-	 */
-	:global(html.header-hidden) .letter-pull__sticky {
-		top: 0;
-		height: 100svh;
 	}
 
 	.letter-pull__grid {
