@@ -1,0 +1,403 @@
+---
+/**
+ * Dress code palette — color columns stretch to reveal outfit photos.
+ * Desktop: hover. Mobile: tap. Idle: auto-advance every 3s.
+ */
+const fallbackImages = ['/images/terracota.webp', '/images/mocca.webp'] as const;
+
+const colors = [
+	{ name: 'Terracota', hex: '#BF4939', image: '/images/terracota.webp' },
+	{ name: 'Mocca', hex: '#583326', image: '/images/mocca.webp' },
+	{ name: 'Olive', hex: '#A2A384', image: fallbackImages[0] },
+	{ name: 'Green', hex: '#333C2B', image: fallbackImages[1] },
+	{ name: 'Coffee', hex: '#A89284', image: fallbackImages[0] },
+] as const;
+---
+
+<section id="vestimenta" class="dresscode" aria-labelledby="dresscode-title" data-dresscode>
+	<header class="dresscode__header">
+		<h2 id="dresscode-title" class="dresscode__title" data-reveal>Vestimenta</h2>
+		<p
+			class="dresscode__intro"
+			data-reveal
+			data-reveal-group="dresscode"
+			style="--reveal-delay: 80ms"
+		>
+			Te invitamos a inspirarte en nuestra paleta de colores para acompañarnos en este día
+			tan especial.
+		</p>
+	</header>
+
+	<ul class="dresscode__palette" aria-label="Paleta de colores de vestimenta" data-dresscode-palette>
+		{
+			colors.map((color, index) => (
+				<li class="dresscode__item">
+					<button
+						type="button"
+						class:list={['dresscode__swatch', index === 0 && 'is-active']}
+						style={`--swatch: ${color.hex}`}
+						aria-pressed={index === 0 ? 'true' : 'false'}
+						aria-label={`${color.name}, ${color.hex}`}
+						data-dresscode-swatch
+						data-index={index}
+					>
+						<img
+							class="dresscode__photo"
+							src={color.image}
+							alt=""
+							width="720"
+							height="960"
+							loading="eager"
+							decoding="async"
+						/>
+						<span class="dresscode__label">{color.name}</span>
+					</button>
+				</li>
+			))
+		}
+	</ul>
+
+	<p class="dresscode__note">
+		*Para nuestras invitadas, recomendamos el uso de plataformas o tacones anchos, ya
+		que la ceremonia se celebrará en el jardín.
+	</p>
+</section>
+
+<style>
+	.dresscode {
+		background: var(--color-white);
+		color: var(--color-accent);
+	}
+
+	.dresscode__header {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 1.15rem;
+		padding: 5.5rem 1.35rem 2.75rem;
+		text-align: center;
+	}
+
+	.dresscode__title {
+		margin: 0;
+		font-family: var(--font-serif);
+		font-weight: 400;
+		font-size: clamp(2.35rem, 8vw, 3.15rem);
+		line-height: 1.08;
+		letter-spacing: -0.01em;
+		color: var(--color-accent);
+	}
+
+	.dresscode__intro {
+		margin: 0;
+		max-width: 22rem;
+		font-family: var(--font-sans);
+		font-size: 1.05rem;
+		font-weight: 400;
+		line-height: 1.55;
+		color: color-mix(in srgb, var(--color-accent) 78%, #4a5344);
+	}
+
+	.dresscode__palette {
+		display: flex;
+		width: 100%;
+		height: clamp(22rem, 108vw, 26.5rem);
+		margin: 0;
+		padding: 0;
+		overflow: hidden;
+		list-style: none;
+		background: #1a1f16;
+	}
+
+	.dresscode__item {
+		display: flex;
+		flex: 1 1 0;
+		min-width: 0;
+		height: 100%;
+		transition: flex-grow 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+	}
+
+	.dresscode__item:has(.dresscode__swatch.is-active) {
+		flex-grow: 7.4;
+	}
+
+	.dresscode__swatch {
+		position: relative;
+		display: block;
+		width: 100%;
+		height: 100%;
+		padding: 0;
+		border: 0;
+		background: var(--swatch);
+		color: var(--color-white);
+		overflow: hidden;
+		cursor: pointer;
+	}
+
+	.dresscode__photo {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		max-width: none;
+		object-fit: cover;
+		object-position: center 22%;
+		opacity: 0;
+		transition: none;
+		pointer-events: none;
+	}
+
+	.dresscode__swatch.is-active .dresscode__photo {
+		opacity: 1;
+	}
+
+	.dresscode__label {
+		position: absolute;
+		z-index: 1;
+		left: 50%;
+		bottom: 1.15rem;
+		font-family: var(--font-sans);
+		font-size: 0.92rem;
+		font-weight: 500;
+		letter-spacing: 0.01em;
+		line-height: 1;
+		white-space: nowrap;
+		writing-mode: vertical-rl;
+		transform: translateX(-50%) rotate(180deg);
+		text-shadow: 0 1px 10px rgb(0 0 0 / 28%);
+		pointer-events: none;
+	}
+
+	.dresscode__swatch.is-active .dresscode__label {
+		left: 0.85rem;
+		bottom: 1.35rem;
+		transform: rotate(180deg);
+	}
+
+	.dresscode__note {
+		margin: 0;
+		padding: 2.35rem 1.35rem 5.25rem;
+		max-width: 22rem;
+		font-family: var(--font-sans);
+		font-size: 1.05rem;
+		font-weight: 400;
+		line-height: 1.5;
+		color: color-mix(in srgb, var(--color-accent) 72%, #5c6558);
+	}
+
+	.dresscode__swatch:focus-visible {
+		outline: 2px solid var(--color-white);
+		outline-offset: -4px;
+		z-index: 2;
+	}
+
+	@media (min-width: 768px) {
+		.dresscode__header {
+			flex-direction: row;
+			align-items: center;
+			justify-content: space-between;
+			gap: 2.5rem;
+			padding: 7.25rem clamp(1.5rem, 4.5vw, 4.25rem) 3.15rem;
+			text-align: left;
+		}
+
+		.dresscode__title {
+			font-size: clamp(2.75rem, 4.4vw, 3.65rem);
+		}
+
+		.dresscode__intro {
+			max-width: 26.5rem;
+			font-size: 0.9375rem;
+			line-height: 1.5;
+			text-align: right;
+		}
+
+		.dresscode__palette {
+			height: clamp(30rem, 42vw, 42rem);
+		}
+
+		.dresscode__item:has(.dresscode__swatch.is-active) {
+			flex-grow: 2.2;
+		}
+
+		.dresscode__label,
+		.dresscode__swatch.is-active .dresscode__label {
+			left: 50%;
+			bottom: 1.55rem;
+			font-size: 0.875rem;
+			font-weight: 500;
+			writing-mode: horizontal-tb;
+			transform: translateX(-50%);
+		}
+
+		.dresscode__note {
+			max-width: none;
+			padding: 2.75rem 1.5rem 6.5rem;
+			font-size: 0.8125rem;
+			line-height: 1.45;
+			text-align: center;
+			color: #8a8a8a;
+		}
+	}
+
+	@media (hover: hover) and (pointer: fine) {
+		.dresscode__palette:has(.dresscode__swatch:hover) .dresscode__item,
+		.dresscode__palette:has(.dresscode__swatch:focus-visible) .dresscode__item {
+			flex-grow: 1;
+		}
+
+		.dresscode__palette:has(.dresscode__swatch:hover) .dresscode__photo,
+		.dresscode__palette:has(.dresscode__swatch:focus-visible) .dresscode__photo {
+			opacity: 0;
+		}
+
+		.dresscode__palette .dresscode__item:has(.dresscode__swatch:hover),
+		.dresscode__palette .dresscode__item:has(.dresscode__swatch:focus-visible) {
+			flex-grow: 7.4;
+		}
+
+		.dresscode__palette:has(.dresscode__swatch:hover) .dresscode__swatch:hover .dresscode__photo,
+		.dresscode__palette:has(.dresscode__swatch:focus-visible) .dresscode__swatch:focus-visible .dresscode__photo {
+			opacity: 1;
+		}
+
+		.dresscode__swatch:hover .dresscode__label,
+		.dresscode__swatch:focus-visible .dresscode__label {
+			left: 0.85rem;
+			bottom: 1.35rem;
+			transform: rotate(180deg);
+		}
+
+		@media (min-width: 768px) {
+			.dresscode__palette .dresscode__item:has(.dresscode__swatch:hover),
+			.dresscode__palette .dresscode__item:has(.dresscode__swatch:focus-visible) {
+				flex-grow: 2.2;
+			}
+
+			.dresscode__swatch:hover .dresscode__label,
+			.dresscode__swatch:focus-visible .dresscode__label {
+				left: 50%;
+				bottom: 1.55rem;
+				writing-mode: horizontal-tb;
+				transform: translateX(-50%);
+			}
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.dresscode__item {
+			transition: none;
+		}
+	}
+</style>
+
+<script>
+	const INTERVAL_MS = 3000;
+
+	const root = document.querySelector<HTMLElement>('[data-dresscode]');
+	const palette = root?.querySelector<HTMLElement>('[data-dresscode-palette]');
+	const swatches = palette
+		? [...palette.querySelectorAll<HTMLButtonElement>('[data-dresscode-swatch]')]
+		: [];
+
+	if (root && palette && swatches.length) {
+		const fineHover = window.matchMedia('(hover: hover) and (pointer: fine)');
+		const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+		let activeIndex = 0;
+		let timer = 0;
+		let hovering = false;
+		let inView = false;
+
+		const setActive = (index: number) => {
+			activeIndex = index;
+			swatches.forEach((swatch, i) => {
+				const active = i === index;
+				swatch.classList.toggle('is-active', active);
+				swatch.setAttribute('aria-pressed', active ? 'true' : 'false');
+			});
+		};
+
+		const stopAuto = () => {
+			if (!timer) return;
+			window.clearInterval(timer);
+			timer = 0;
+		};
+
+		const startAuto = () => {
+			stopAuto();
+			if (!inView || hovering || reduceMotion.matches) return;
+			timer = window.setInterval(() => {
+				setActive((activeIndex + 1) % swatches.length);
+			}, INTERVAL_MS);
+		};
+
+		swatches.forEach((swatch) => {
+			const index = Number(swatch.dataset.index);
+
+			const hold = () => {
+				hovering = true;
+				setActive(index);
+				stopAuto();
+			};
+
+			swatch.addEventListener('pointerenter', (event) => {
+				if (!fineHover.matches || event.pointerType === 'touch') return;
+				hold();
+			});
+
+			swatch.addEventListener('mouseenter', () => {
+				if (!fineHover.matches) return;
+				hold();
+			});
+
+			swatch.addEventListener('focus', () => {
+				hold();
+			});
+
+			swatch.addEventListener('click', () => {
+				setActive(index);
+				if (!fineHover.matches) {
+					hovering = false;
+					startAuto();
+				}
+			});
+		});
+
+		const release = () => {
+			hovering = false;
+			startAuto();
+		};
+
+		palette.addEventListener('pointerleave', (event) => {
+			if (!fineHover.matches || event.pointerType === 'touch') return;
+			release();
+		});
+
+		palette.addEventListener('mouseleave', () => {
+			if (!fineHover.matches) return;
+			release();
+		});
+
+		palette.addEventListener('focusout', (event) => {
+			const next = event.relatedTarget;
+			if (next instanceof Node && palette.contains(next)) return;
+			release();
+		});
+
+		if ('IntersectionObserver' in window) {
+			const observer = new IntersectionObserver(
+				(entries) => {
+					inView = entries.some((entry) => entry.isIntersecting);
+					if (inView) startAuto();
+					else stopAuto();
+				},
+				{ threshold: 0.35 },
+			);
+			observer.observe(root);
+		} else {
+			inView = true;
+			startAuto();
+		}
+	}
+</script>
