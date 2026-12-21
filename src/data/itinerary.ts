@@ -3,6 +3,8 @@ export type ItineraryEvent = {
 	title: string;
 	venue: string;
 	mapUrl: string;
+	/** Optional line under the event */
+	note?: string;
 };
 
 export type ItineraryDay = {
@@ -31,7 +33,7 @@ export const itineraryDays: ItineraryDay[] = [
 			'Estaremos en Boquete Brewing Company tomando unas cervezas y calentando motores para el gran día. Llégate!',
 		events: [
 			{
-				time: '9:00 p. m.',
+				time: '8:00 p. m.',
 				title: 'After Dinner Drinks',
 				venue: 'Boquete Brewing Company',
 				mapUrl: 'https://maps.google.com/?q=Boquete+Brewing+Company',
@@ -55,7 +57,7 @@ export const itineraryDays: ItineraryDay[] = [
 				mapUrl: 'https://maps.google.com/?q=Hotel+Panamonte+Boquete',
 			},
 		],
-		footer: 'A continuación | Cóctel, cena y celebración',
+		footer: 'Seguido de un cóctel, cena y una noche de celebración.',
 	},
 	{
 		id: 'morning-after',
@@ -68,9 +70,10 @@ export const itineraryDays: ItineraryDay[] = [
 		events: [
 			{
 				time: '9:30 a. m.',
-				title: 'Farewell Breakfast',
-				venue: 'Hotel Panamonte',
-				mapUrl: 'https://maps.google.com/?q=Hotel+Panamonte+Boquete',
+				title: 'Meye Bounore',
+				venue: 'Boquete',
+				mapUrl: 'https://maps.google.com/?q=Meye+Bounore+Boquete',
+				note: 'Comida Panameña Tradicional',
 			},
 		],
 	},
