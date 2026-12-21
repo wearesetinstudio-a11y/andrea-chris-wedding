@@ -89,6 +89,10 @@ const recommendations = [
 	aria-labelledby="recommendations-title"
 	data-recommendations
 >
+	<div class="recommendations__divider">
+		<hr class="recommendations__rule" />
+	</div>
+
 	<div class="recommendations__inner">
 		<header
 			class="recommendations__header flex flex-col items-center gap-4 text-center lg:grid lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1.35fr)_auto] lg:items-start lg:gap-8 lg:text-left"
@@ -214,8 +218,25 @@ const recommendations = [
 		position: relative;
 		overflow-x: clip;
 		overflow-y: visible;
-		padding: 5.5rem 0 0;
+		padding: 0;
 		background: var(--color-section);
+		/* Overlap the previous green section by 1px to kill subpixel seam hairlines */
+		margin-top: -1px;
+		display: flow-root;
+	}
+
+	.recommendations__divider {
+		width: 100%;
+		max-width: 90rem;
+		margin-inline: auto;
+		padding: 4rem var(--page-inset);
+	}
+
+	.recommendations__rule {
+		margin: 0;
+		border: 0;
+		border-top: 1px solid rgb(255 255 255 / 0.18);
+		width: 100%;
 	}
 
 	.recommendations__inner {
@@ -480,7 +501,11 @@ const recommendations = [
 
 	@media (min-width: 1024px) {
 		.recommendations {
-			padding: 7rem 0 0;
+			padding: 0;
+		}
+
+		.recommendations__divider {
+			padding-block: 5rem;
 		}
 
 		.recommendations__inner {

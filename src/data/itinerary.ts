@@ -33,7 +33,7 @@ export const itineraryDays: ItineraryDay[] = [
 			'Estaremos en Boquete Brewing Company tomando unas cervezas y calentando motores para el gran día. Llégate!',
 		events: [
 			{
-				time: '8:00 p. m.',
+				time: '8:30 p. m.',
 				title: 'After Dinner Drinks',
 				venue: 'Boquete Brewing Company',
 				mapUrl: 'https://maps.google.com/?q=Boquete+Brewing+Company',

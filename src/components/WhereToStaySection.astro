@@ -43,10 +43,6 @@ const stays = [
 	data-where-to-stay
 >
 	<div class="where-to-stay__inner">
-		<div class="where-to-stay__divider">
-			<hr class="where-to-stay__rule" />
-		</div>
-
 		<header
 			class="where-to-stay__header flex flex-col items-center gap-4 lg:flex-row lg:items-start lg:justify-between lg:gap-12"
 		>
@@ -165,9 +161,8 @@ const stays = [
 		position: relative;
 		overflow-x: clip;
 		overflow-y: visible;
-		padding: 0 0 5.5rem;
+		padding: 5.5rem 0 0;
 		background: var(--color-section);
-		margin-top: -1px;
 		display: flow-root;
 	}
 
@@ -176,17 +171,6 @@ const stays = [
 		max-width: 90rem;
 		margin-inline: auto;
 		padding-inline: var(--page-inset);
-	}
-
-	.where-to-stay__divider {
-		padding-block: 4rem;
-	}
-
-	.where-to-stay__rule {
-		margin: 0;
-		border: 0;
-		border-top: 1px solid rgb(255 255 255 / 0.18);
-		width: 100%;
 	}
 
 	.where-to-stay__header {
@@ -448,11 +432,7 @@ const stays = [
 
 	@media (min-width: 1024px) {
 		.where-to-stay {
-			padding: 0 0 7rem;
-		}
-
-		.where-to-stay__divider {
-			padding-block: 5rem;
+			padding: 7rem 0 0;
 		}
 
 		.where-to-stay__header {
