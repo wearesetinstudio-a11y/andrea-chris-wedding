@@ -34,7 +34,7 @@ export const itineraryDays: ItineraryDay[] = [
 		events: [
 			{
 				time: '8:30 p. m.',
-				title: 'After Dinner Drinks',
+				title: 'Welcome Drinks',
 				venue: 'Boquete Brewing Company',
 				mapUrl: 'https://maps.google.com/?q=Boquete+Brewing+Company',
 			},
@@ -57,7 +57,7 @@ export const itineraryDays: ItineraryDay[] = [
 				mapUrl: 'https://maps.google.com/?q=Hotel+Panamonte+Boquete',
 			},
 		],
-		footer: 'Seguido de un cóctel, cena y una noche de celebración.',
+		footer: 'Seguido de un cóctel, cena y celebración.',
 	},
 	{
 		id: 'morning-after',

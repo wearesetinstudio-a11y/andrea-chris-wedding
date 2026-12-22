@@ -4,11 +4,11 @@
  * Desktop: horizontal hover. Mobile: vertical tap. Idle: auto-advance every 3s.
  */
 const colors = [
+	{ name: 'Dusty Blue', hex: '#A6B8D0', image: '/images/dusty%20blue.webp' },
+	{ name: 'Blush', hex: '#DAA39B', image: '/images/blush.webp' },
+	{ name: 'Milky Coffee', hex: '#A89284', image: '/images/milky%20coffee.webp' },
+	{ name: 'Olive Green', hex: '#A2A384', image: '/images/olive.webp' },
 	{ name: 'Terracota', hex: '#BF4939', image: '/images/terracota.webp' },
-	{ name: 'Mocca', hex: '#583326', image: '/images/mocca.webp' },
-	{ name: 'Coffee', hex: '#A89284', image: '/images/coffee.webp' },
-	{ name: 'Cream', hex: '#E7D9D0', image: '/images/cream.webp' },
-	{ name: 'Olive', hex: '#A2A384', image: '/images/olive.webp' },
 ] as const;
 ---
 
@@ -21,7 +21,8 @@ const colors = [
 			data-reveal-group="dresscode"
 			style="--reveal-delay: 80ms"
 		>
-			Te invitamos a inspirarte en nuestra paleta de colores.
+			<span class="dresscode__intro-line">Te invitamos a inspirarte en nuestra paleta de colores. </span>
+			<span class="dresscode__intro-line">Una misma paleta para todos. Tu color, tu estilo.</span>
 		</p>
 	</header>
 
@@ -200,10 +201,16 @@ const colors = [
 		}
 
 		.dresscode__intro {
-			max-width: 26.5rem;
+			max-width: none;
+			width: max-content;
 			font-size: 0.9375rem;
 			line-height: 1.5;
 			text-align: right;
+		}
+
+		.dresscode__intro-line {
+			display: block;
+			white-space: nowrap;
 		}
 
 		.dresscode__palette {
