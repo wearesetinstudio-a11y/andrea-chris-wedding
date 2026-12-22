@@ -515,75 +515,6 @@ const {
 		renderAttendanceControls();
 	}
 
-	/**
-	 * Scroll RSVP into view via Lenis — never mix with native hash jumps.
-	 * Use viewport math (not element offsetTop): sticky runway sections make
-	 * Lenis' HTMLElement targeting land short of the real position.
-	 */
-	function scrollToRsvp(behavior = 'smooth') {
-		const immediate = behavior === 'auto' || behavior === 'instant';
-		const lenis = window.__lenis;
-		const current = lenis ? lenis.scroll : window.scrollY;
-		const top = current + root.getBoundingClientRect().top;
-
-		window.__bypassSectionPins = true;
-		const clearBypass = () => {
-			window.__bypassSectionPins = false;
-		};
-		// Safety: always clear even if Lenis cancels onComplete mid-flight
-		window.setTimeout(clearBypass, immediate ? 0 : 1600);
-
-		if (lenis) {
-			lenis.resize();
-			lenis.scrollTo(top, {
-				immediate,
-				duration: 1.15,
-				force: true,
-				onComplete: clearBypass,
-			});
-			return;
-		}
-		window.scrollTo({
-			top,
-			left: 0,
-			behavior: immediate ? 'auto' : 'smooth',
-		});
-	}
-
-	document.querySelectorAll('a[href="#rsvp"]').forEach((link) => {
-		link.addEventListener(
-			'click',
-			(event) => {
-				// Capture + preventDefault so Lenis anchors / native hash jumps
-				// don't fight sticky-section scroll math.
-				event.preventDefault();
-				if (window.location.hash !== '#rsvp') {
-					history.pushState(null, '', '#rsvp');
-				}
-				scrollToRsvp('smooth');
-			},
-			true,
-		);
-	});
-
-	function scrollIfRsvpHash(behavior = 'auto') {
-		if (window.location.hash === '#rsvp') scrollToRsvp(behavior);
-	}
-
-	window.addEventListener('hashchange', () => scrollIfRsvpHash('smooth'));
-
-	if (document.body.classList.contains('intro-active')) {
-		window.addEventListener(
-			'wedding:intro-finished',
-			() => {
-				requestAnimationFrame(() => scrollIfRsvpHash('auto'));
-			},
-			{ once: true },
-		);
-	} else {
-		requestAnimationFrame(() => scrollIfRsvpHash('auto'));
-	}
-
 	void boot();
 	})();
 </script>
@@ -604,7 +535,6 @@ const {
 		position: relative;
 		background: var(--rsvp-bg);
 		color: var(--rsvp-text);
-		scroll-margin-top: 0;
 	}
 
 	.rsvp__shell {
