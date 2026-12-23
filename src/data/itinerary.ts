@@ -47,8 +47,7 @@ export const itineraryDays: ItineraryDay[] = [
 		dayNumber: '10',
 		label: 'The Big Day',
 		weekday: 'Sábado',
-		description:
-			'¡Llegó el gran día! Nos hace mucha ilusión compartir con ustedes este momento tan especial.',
+		description: 'Llegó el gran día!',
 		events: [
 			{
 				time: '4:00 p. m.',
