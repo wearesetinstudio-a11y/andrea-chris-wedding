@@ -366,80 +366,6 @@ const milestones = [
 
 	}
 
-	@media (prefers-reduced-motion: reduce) {
-		.our-story {
-			height: auto;
-		}
-
-		.our-story__sticky {
-			position: relative;
-			height: auto;
-			overflow: visible;
-			padding-block: 3.5rem;
-		}
-
-		.our-story__layout {
-			height: auto;
-			gap: 2rem;
-		}
-
-		.our-story__stack {
-			aspect-ratio: auto;
-			height: auto;
-			display: flex;
-			flex-direction: column;
-			align-items: center;
-			gap: 1.5rem;
-		}
-
-		.our-story__stage {
-			overflow: visible;
-			padding: 0;
-		}
-
-		.our-story__polaroid {
-			position: relative;
-			inset: auto;
-			left: auto;
-			width: min(100%, 8.5rem);
-			opacity: 1;
-			transform: perspective(1000px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y))
-				rotate(var(--rot, 0deg));
-			will-change: auto;
-		}
-
-		.our-story__narrative {
-			position: static;
-			max-height: none;
-			width: min(100%, 36rem);
-			display: flex;
-			flex-direction: column;
-			gap: 1.25rem;
-		}
-
-		.our-story__text {
-			position: static;
-			opacity: 1;
-			transform: none;
-			will-change: auto;
-			pointer-events: auto;
-		}
-
-		@media (min-width: 1024px) {
-			.our-story__layout {
-				display: flex;
-				flex-direction: column;
-				align-items: flex-start;
-			}
-
-			.our-story__stack {
-				flex-direction: row;
-				flex-wrap: wrap;
-				justify-content: flex-start;
-				width: 100%;
-			}
-		}
-	}
 </style>
 
 <script>
@@ -479,17 +405,6 @@ const milestones = [
 		const cards = Array.from(root.querySelectorAll<HTMLElement>('[data-polaroid]'));
 		const texts = Array.from(root.querySelectorAll<HTMLElement>('[data-story-text]'));
 		if (!sticky || !cards.length || !texts.length) return;
-
-		const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-		if (reduceMotion.matches) {
-			cards.forEach((card) => card.style.setProperty('--enter', '1'));
-			texts.forEach((text, i) => {
-				text.style.setProperty('--text-active', '1');
-				text.setAttribute('aria-hidden', 'false');
-				text.id = i === 0 ? 'our-story-active-text' : '';
-			});
-			return;
-		}
 
 		let ticking = false;
 		let lockedScrollable: number | null = null;

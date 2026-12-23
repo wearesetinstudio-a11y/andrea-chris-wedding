@@ -124,13 +124,6 @@ const START_OFFSET_MS = 1000;
 		animation: music-eq-bounce var(--bar-duration, 0.5s) ease-in-out infinite alternate;
 	}
 
-	@media (prefers-reduced-motion: reduce) {
-		.music-eq-bar-animating {
-			animation: none;
-			height: calc(var(--bar-to, 12) * 1px);
-			y: calc((16 - var(--bar-to, 12)) / 2 * 1px);
-		}
-	}
 </style>
 
 <script>

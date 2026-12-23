@@ -750,45 +750,6 @@ const calendarYear = itineraryDays[0]?.year ?? '2027';
 		}
 	}
 
-	@media (prefers-reduced-motion: reduce) {
-		.itinerary {
-			height: auto;
-		}
-
-		.itinerary__sticky {
-			position: relative;
-			height: auto;
-			min-height: auto;
-			padding-block: 4.5rem 5rem;
-			overflow: visible;
-		}
-
-		.itinerary-card {
-			transform: none;
-			opacity: 0;
-			pointer-events: none;
-			will-change: auto;
-			transition: opacity 0.35s ease;
-		}
-
-		.itinerary-card__hinge,
-		.itinerary-card__sheen,
-		.itinerary-card__edge {
-			transform: none !important;
-			opacity: 0 !important;
-			will-change: auto;
-		}
-
-		.itinerary-card.is-active {
-			opacity: 1;
-			pointer-events: auto;
-			z-index: 2;
-		}
-
-		.itinerary-card.is-active .itinerary-card__face {
-			opacity: 1;
-		}
-	}
 </style>
 
 <script>
@@ -946,7 +907,6 @@ const calendarYear = itineraryDays[0]?.year ?? '2027';
 
 		const dayCount = cards.length;
 		const lastIndex = dayCount - 1;
-		const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 		let ticking = false;
 		let lockedScrollable: number | null = null;
@@ -1113,17 +1073,6 @@ const calendarYear = itineraryDays[0]?.year ?? '2027';
 			if (seated !== navIndex) setNavState(seated);
 		};
 
-		const paintReduced = (index: number) => {
-			activeIndex = clamp(index, 0, lastIndex);
-			cards.forEach((card, i) => {
-				const on = i === activeIndex;
-				card.classList.toggle('is-active', on);
-				card.setAttribute('aria-hidden', on ? 'false' : 'true');
-				clearPaperVars(card);
-			});
-			setNavState(activeIndex);
-		};
-
 		/** Core stack paint from a day float (0 = day09 seated … N = last seated). */
 		const paintFloat = (floatIndex: number, direction: 1 | -1) => {
 			const tearIndex = Math.min(Math.floor(floatIndex + 1e-6), lastIndex);
@@ -1169,11 +1118,6 @@ const calendarYear = itineraryDays[0]?.year ?? '2027';
 		};
 
 		const paint = (progress: number) => {
-			if (reduceMotion.matches) {
-				paintReduced(Math.round(progressToFloatIndex(progress, lastIndex)));
-				return;
-			}
-
 			const delta = progress - lastProgress;
 			const direction: 1 | -1 = delta >= -0.0005 ? 1 : -1;
 			if (Math.abs(delta) > 0.00005) lastProgress = progress;
@@ -1241,12 +1185,6 @@ const calendarYear = itineraryDays[0]?.year ?? '2027';
 			if (target === from) return;
 
 			const dir: 1 | -1 = target >= from ? 1 : -1;
-
-			if (reduceMotion.matches) {
-				paintReduced(target);
-				scrollToDay(target);
-				return;
-			}
 
 			cancelAnimationFrame(animRaf);
 			animating = true;

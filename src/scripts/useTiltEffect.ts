@@ -51,10 +51,7 @@ const applyVars = (el: HTMLElement, x: number, y: number) => {
 };
 
 export function initTiltEffect() {
-	const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 	const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
-
-	if (reduceMotion.matches) return;
 
 	const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-tilt]'));
 	if (!cards.length) return;

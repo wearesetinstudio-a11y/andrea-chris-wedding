@@ -126,12 +126,3 @@ body.intro-active {
 	filter: blur(0);
 	transform: translate3d(0, 0, 0);
 }
-
-@media (prefers-reduced-motion: reduce) {
-	[data-reveal] {
-		opacity: 1;
-		filter: none;
-		transform: none;
-		transition: none;
-	}
-}

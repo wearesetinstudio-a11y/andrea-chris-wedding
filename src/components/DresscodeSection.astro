@@ -308,11 +308,6 @@ const colors = [
 		}
 	}
 
-	@media (prefers-reduced-motion: reduce) {
-		.dresscode__item {
-			transition: none;
-		}
-	}
 </style>
 
 <script>
@@ -326,7 +321,6 @@ const colors = [
 
 	if (root && palette && swatches.length) {
 		const fineHover = window.matchMedia('(hover: hover) and (pointer: fine)');
-		const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 		let activeIndex = 0;
 		let timer = 0;
@@ -350,7 +344,7 @@ const colors = [
 
 		const startAuto = () => {
 			stopAuto();
-			if (!inView || hovering || reduceMotion.matches) return;
+			if (!inView || hovering) return;
 			timer = window.setInterval(() => {
 				setActive((activeIndex + 1) % swatches.length);
 			}, INTERVAL_MS);

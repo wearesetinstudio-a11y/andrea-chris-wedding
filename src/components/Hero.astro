@@ -214,20 +214,6 @@
 		transform: translate3d(0, 0, 0);
 	}
 
-	@media (prefers-reduced-motion: reduce) {
-		.hero__enter {
-			opacity: 1;
-			filter: none;
-			transform: none;
-			transition: none;
-		}
-
-		.hero__image {
-			transform: scale(1);
-			transition: none;
-		}
-	}
-
 	@media (min-width: 900px) {
 		.hero__parallax {
 			top: -18%;
@@ -292,8 +278,6 @@
 	const parallax = document.querySelector<HTMLElement>('[data-hero-parallax]');
 
 	if (hero) {
-		const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-
 		const playEnter = () => {
 			requestAnimationFrame(() => {
 				requestAnimationFrame(() => {
@@ -304,7 +288,7 @@
 
 		const intro = document.querySelector('[data-video-intro]');
 
-		if (reduceMotion.matches || !intro) {
+		if (!intro) {
 			playEnter();
 		} else {
 			window.addEventListener('wedding:intro-finished', playEnter, { once: true });
@@ -346,12 +330,6 @@
 			};
 
 			const applyParallax = () => {
-				if (reduceMotion.matches) {
-					parallax.style.setProperty('--parallax-x', '0px');
-					parallax.style.setProperty('--parallax-y', '0px');
-					return;
-				}
-
 				const scrolled = window.scrollY - heroTop;
 				const progress = Math.min(Math.max(scrolled / heroHeight, 0), 1);
 				/* Whole pixels — subpixel Y on mobile reads as shake */
@@ -441,13 +419,6 @@
 			coarsePointer.addEventListener('change', remountMetrics);
 			hero.addEventListener('pointermove', onPointerMove);
 			hero.addEventListener('pointerleave', onPointerLeave);
-			reduceMotion.addEventListener('change', () => {
-				if (rafId) cancelAnimationFrame(rafId);
-				running = false;
-				currentX = targetX;
-				currentY = targetY;
-				applyParallax();
-			});
 			finePointer.addEventListener('change', () => {
 				measure();
 				applyParallax();

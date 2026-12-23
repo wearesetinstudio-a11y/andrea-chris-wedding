@@ -388,23 +388,6 @@
 		}
 	}
 
-	@media (prefers-reduced-motion: reduce) {
-		.letter-pull {
-			height: auto;
-		}
-
-		.letter-pull__sticky {
-			position: relative;
-			height: auto;
-			min-height: auto;
-			padding-block: 3.5rem;
-		}
-
-		.letter-pull__letter {
-			--pull: 0.15;
-			will-change: auto;
-		}
-	}
 </style>
 
 <script>
@@ -425,12 +408,6 @@
 		const sticky = root.querySelector<HTMLElement>('.letter-pull__sticky');
 		const stage = root.querySelector<HTMLElement>('[data-envelope-tap]');
 		if (!letter || !sticky) return;
-
-		const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-		if (reduceMotion.matches) {
-			letter.style.setProperty('--pull', '0.15');
-			return;
-		}
 
 		let ticking = false;
 		/** Locked while the section is sticky-active so URL-bar resize can't snap progress */

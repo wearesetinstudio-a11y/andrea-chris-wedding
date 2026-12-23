@@ -73,7 +73,7 @@ const {
 	)
 		return;
 
-	const TYPING_MS = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 400 : 3000;
+	const TYPING_MS = 3000;
 	const MAX_GUESTS = 5;
 
 	/** @type {{ attending: boolean | null, guests: number, name: string, email: string }} */
@@ -1129,15 +1129,4 @@ const {
 		}
 	}
 
-	@media (prefers-reduced-motion: reduce) {
-		.rsvp__bubble,
-		.rsvp__signoff {
-			animation: none;
-		}
-
-		.rsvp__dots i {
-			animation: none;
-			opacity: 0.7;
-		}
-	}
 </style>

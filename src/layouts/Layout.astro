@@ -107,7 +107,6 @@ const ogImageURL = new URL('/og.jpg', canonicalURL);
 				document.addEventListener('pointercancel', clearPressed, { passive: true });
 			})();
 
-			const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 			const targets = document.querySelectorAll<HTMLElement>('[data-reveal]');
 
 			const reveal = (el: Element, observer?: IntersectionObserver) => {
@@ -123,9 +122,7 @@ const ogImageURL = new URL('/og.jpg', canonicalURL);
 			};
 
 			const startReveals = () => {
-				if (reduceMotion.matches) {
-					targets.forEach((el) => reveal(el));
-				} else if (targets.length && 'IntersectionObserver' in window) {
+				if (targets.length && 'IntersectionObserver' in window) {
 					const observer = new IntersectionObserver(
 						(entries) => {
 							entries.forEach((entry) => {
@@ -144,7 +141,7 @@ const ogImageURL = new URL('/og.jpg', canonicalURL);
 
 			const intro = document.querySelector('[data-video-intro]');
 
-			if (!intro || reduceMotion.matches) {
+			if (!intro) {
 				startReveals();
 			} else {
 				window.addEventListener('wedding:intro-finished', startReveals, { once: true });

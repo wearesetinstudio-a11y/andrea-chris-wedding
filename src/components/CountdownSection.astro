@@ -239,13 +239,6 @@ const units = [
 		}
 	}
 
-	@media (prefers-reduced-motion: reduce) {
-		.flip__card.is-flipping .flip__flap--top,
-		.flip__card.is-flipping .flip__flap--bottom {
-			animation: none;
-			visibility: hidden;
-		}
-	}
 </style>
 
 <script>
@@ -293,7 +286,7 @@ const units = [
 		if (flapBottom) flapBottom.textContent = value;
 	}
 
-	function flipTo(card: HTMLElement, nextValue: string, reduceMotion: boolean) {
+	function flipTo(card: HTMLElement, nextValue: string) {
 		const staticTop = card.querySelector<HTMLElement>('[data-static-top]');
 		const staticBottom = card.querySelector<HTMLElement>('[data-static-bottom]');
 		const flapTop = card.querySelector<HTMLElement>('[data-flap-top-value]');
@@ -303,7 +296,7 @@ const units = [
 		const current = staticTop.textContent ?? '00';
 		if (current === nextValue) return;
 
-		if (reduceMotion || card.classList.contains('is-flipping')) {
+		if (card.classList.contains('is-flipping')) {
 			setCardValue(card, nextValue);
 			card.classList.remove('is-flipping');
 			return;
@@ -336,7 +329,6 @@ const units = [
 		const targetMs = new Date(targetAttr).getTime();
 		if (Number.isNaN(targetMs)) return;
 
-		const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 		const cards = Object.fromEntries(
 			UNITS.map((unit) => {
 				const el = root.querySelector<HTMLElement>(`[data-flip="${unit}"] [data-flip-card]`);
@@ -356,7 +348,7 @@ const units = [
 				if (!previous) {
 					setCardValue(card, next[unit]);
 				} else if (previous[unit] !== next[unit]) {
-					flipTo(card, next[unit], reduceMotion);
+					flipTo(card, next[unit]);
 				}
 			}
 

@@ -170,13 +170,8 @@
 			rafId = requestAnimationFrame(watchFadePoint);
 		};
 
-		const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-		if (prefersReducedMotion) {
-			removeIntro();
-		} else {
-			lockScroll();
-			root.style.opacity = '1';
+		lockScroll();
+		root.style.opacity = '1';
 
 			const failOpen = () => {
 				dismissWithFade();
@@ -256,6 +251,5 @@
 					failOpen();
 				}
 			}, 12000);
-		}
 	}
 </script>

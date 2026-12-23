@@ -870,16 +870,6 @@ const playlistId = import.meta.env.SPOTIFY_PLAYLIST_ID ?? '';
 		}
 	}
 
-	@media (prefers-reduced-motion: reduce) {
-		.song-request__spinner {
-			animation: none;
-			border-top-color: rgb(255 255 255 / 4%);
-		}
-
-		.song-request :global(.song-request__add) {
-			transition: none;
-		}
-	}
 </style>
 
 <style is:global>
@@ -894,14 +884,6 @@ const playlistId = import.meta.env.SPOTIFY_PLAYLIST_ID ?? '';
 		}
 	}
 
-	@media (prefers-reduced-motion: reduce) {
-		.song-request .song-request__result.is-playing .song-request__eq-bar,
-		.song-request .song-request__playlist-item.is-playing .song-request__eq-bar {
-			animation: none;
-			height: calc(var(--bar-to, 12) * 1px);
-			y: calc((16 - var(--bar-to, 12)) / 2 * 1px);
-		}
-	}
 </style>
 
 <script>
