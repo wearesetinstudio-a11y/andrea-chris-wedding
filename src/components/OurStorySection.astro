@@ -408,6 +408,7 @@ const milestones = [
 
 		let ticking = false;
 		let lockedScrollable: number | null = null;
+		let lastViewportWidth = window.innerWidth;
 
 		const measureScrollable = () => Math.max(1, root.offsetHeight - sticky.offsetHeight);
 
@@ -467,6 +468,11 @@ const milestones = [
 		};
 
 		const onResize = () => {
+			if (window.innerWidth === lastViewportWidth) {
+				onScroll();
+				return;
+			}
+			lastViewportWidth = window.innerWidth;
 			lockedScrollable = null;
 			onScroll();
 		};

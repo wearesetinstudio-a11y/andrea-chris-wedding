@@ -52,8 +52,6 @@ const start = () => {
 
 	window.addEventListener('scroll', schedule, { passive: true });
 	document.addEventListener('scroll', schedule, { passive: true, capture: true });
-	window.visualViewport?.addEventListener('scroll', schedule);
-	window.visualViewport?.addEventListener('resize', schedule);
 	window.addEventListener('resize', schedule, { passive: true });
 
 	window.addEventListener('touchstart', startTouchLoop, { passive: true });

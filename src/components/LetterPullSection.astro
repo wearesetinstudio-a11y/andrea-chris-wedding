@@ -414,6 +414,7 @@
 		let lockedScrollable: number | null = null;
 		/** Ignore duplicate tap/click while a smooth scroll-open is in flight */
 		let tapLockUntil = 0;
+		let lastViewportWidth = window.innerWidth;
 
 		const isMobile = () => window.matchMedia('(max-width: 767px)').matches;
 
@@ -464,6 +465,11 @@
 		};
 
 		const onResize = () => {
+			if (window.innerWidth === lastViewportWidth) {
+				onScroll();
+				return;
+			}
+			lastViewportWidth = window.innerWidth;
 			lockedScrollable = null;
 			onScroll();
 		};

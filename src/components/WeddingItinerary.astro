@@ -919,6 +919,8 @@ const calendarYear = itineraryDays[0]?.year ?? '2027';
 		let prevRectTop = Number.POSITIVE_INFINITY;
 		let touchStartY: number | null = null;
 		let touchStartX: number | null = null;
+		let lastViewportWidth = window.innerWidth;
+		const coarsePointer = window.matchMedia('(hover: none), (pointer: coarse)');
 
 		const measureScrollable = () => Math.max(1, root.offsetHeight - sticky.offsetHeight);
 
@@ -963,6 +965,8 @@ const calendarYear = itineraryDays[0]?.year ?? '2027';
 			prevRectTop = rect.top;
 
 			if (!enteredFromAbove || animating) return false;
+			/* Touch momentum often skips into the runway; snapping back feels like a page jump. */
+			if (coarsePointer.matches) return false;
 			if (progress <= 0.03) return false;
 			// Ignore jumps that skip past this section (e.g. header #rsvp CTA)
 			if (rect.bottom < sticky.offsetHeight) return false;
@@ -1144,6 +1148,11 @@ const calendarYear = itineraryDays[0]?.year ?? '2027';
 		};
 
 		const onResize = () => {
+			if (window.innerWidth === lastViewportWidth) {
+				onScroll();
+				return;
+			}
+			lastViewportWidth = window.innerWidth;
 			lockedScrollable = null;
 			onScroll();
 		};
