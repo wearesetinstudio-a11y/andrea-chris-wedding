@@ -9,7 +9,10 @@ const lenis = new Lenis({
 	// make Lenis' default element targeting stop in the wrong section.
 	anchors: false,
 	allowNestedScroll: true,
-	autoToggle: true,
+	// autoToggle waits for overflow transitionend (Safari needs 17.4+). On iOS that
+	// often never fires after the intro lock, leaving Lenis stopped — and a stopped
+	// Lenis preventDefault()s touchmove, which kills both scroll and taps.
+	autoToggle: false,
 	stopInertiaOnNavigate: true,
 	lerp: 0.055,
 	wheelMultiplier: 0.75,
@@ -20,9 +23,13 @@ const lenis = new Lenis({
 
 window.__lenis = lenis;
 
+const clearRootOverflowLock = () => {
+	document.documentElement.style.removeProperty('overflow');
+	document.body.style.removeProperty('overflow');
+};
+
 const syncStopped = () => {
 	const shouldStop =
-		reduceMotion.matches ||
 		document.documentElement.classList.contains('intro-active') ||
 		document.body.classList.contains('intro-active') ||
 		document.body.classList.contains('menu-open');
@@ -30,6 +37,7 @@ const syncStopped = () => {
 	if (shouldStop) {
 		lenis.stop();
 	} else {
+		clearRootOverflowLock();
 		lenis.start();
 	}
 };
@@ -54,7 +62,14 @@ observer.observe(document.body, {
 	attributeFilter: ['class'],
 });
 
-reduceMotion.addEventListener('change', syncStopped);
+reduceMotion.addEventListener('change', () => {
+	lenis.resize();
+	syncStopped();
+});
+
+window.addEventListener('pageshow', () => {
+	syncStopped();
+});
 
 const HASH_SCROLL_MS = 1150;
 

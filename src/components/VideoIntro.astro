@@ -101,9 +101,15 @@
 			document.documentElement.classList.remove('intro-active');
 			document.body.classList.remove('intro-active');
 			document.documentElement.style.removeProperty('--scrollbar-compensation');
+			document.documentElement.style.removeProperty('overflow');
+			document.body.style.removeProperty('overflow');
+			document.body.style.removeProperty('position');
+			document.body.style.removeProperty('top');
+			document.body.style.removeProperty('width');
 			// Always reveal the site from the hero
 			jumpToTop();
 			window.__lenis?.start();
+			window.__lenis?.resize();
 		};
 
 		const removeIntro = () => {
@@ -176,8 +182,15 @@
 				}
 			};
 
-			root.addEventListener('click', () => {
+			const onIntroActivate = () => {
 				void startPlayback();
+			};
+
+			// iOS can drop click after a tiny finger move; pointerup still counts as a tap.
+			root.addEventListener('click', onIntroActivate);
+			root.addEventListener('pointerup', (event) => {
+				if (event.pointerType === 'mouse' && event.button !== 0) return;
+				onIntroActivate();
 			});
 
 			root.addEventListener('keydown', (event) => {
@@ -213,6 +226,11 @@
 					failOpen();
 				}
 			}, 8000);
+
+			// If playback stalls or `ended` never fires, don't leave the page locked.
+			window.setTimeout(() => {
+				if (!dismissed && !fading) failOpen();
+			}, 16000);
 		}
 	}
 </script>
