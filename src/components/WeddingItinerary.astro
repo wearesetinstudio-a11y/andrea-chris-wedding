@@ -187,6 +187,7 @@ const calendarYear = itineraryDays[0]?.year ?? '2027';
 	}
 
 	.itinerary__sticky {
+		position: -webkit-sticky;
 		position: sticky;
 		top: 0;
 		display: flex;
@@ -791,6 +792,8 @@ const calendarYear = itineraryDays[0]?.year ?? '2027';
 </style>
 
 <script>
+	import { onPageScroll } from '../scripts/pageScroll';
+
 	function clamp(value: number, min: number, max: number) {
 		return Math.min(max, Math.max(min, value));
 	}
@@ -1354,7 +1357,8 @@ const calendarYear = itineraryDays[0]?.year ?? '2027';
 		const syncFromScroll = () => paint(sectionMetrics().progress);
 		syncFromScroll();
 
-		window.addEventListener('scroll', onScroll, { passive: true, signal });
+		const unbindScroll = onPageScroll(onScroll);
+		signal.addEventListener('abort', unbindScroll);
 		window.addEventListener('resize', onResize, { passive: true, signal });
 	}
 

@@ -74,6 +74,7 @@
 	}
 
 	.letter-pull__sticky {
+		position: -webkit-sticky;
 		position: sticky;
 		/* Sit below the fixed site header so the title isn't clipped on real mobile */
 		top: var(--header-height);
@@ -407,6 +408,8 @@
 </style>
 
 <script>
+	import { onPageScroll } from '../scripts/pageScroll';
+
 	document.querySelectorAll<HTMLElement>('[data-btn-press]').forEach((btn) => {
 		btn.addEventListener('touchstart', () => btn.classList.add('is-pressed'), { passive: true });
 		btn.addEventListener('touchend', () => btn.classList.remove('is-pressed'));
@@ -533,7 +536,7 @@
 		}
 
 		update();
-		window.addEventListener('scroll', onScroll, { passive: true });
+		onPageScroll(onScroll);
 		window.addEventListener('resize', onResize, { passive: true });
 	}
 

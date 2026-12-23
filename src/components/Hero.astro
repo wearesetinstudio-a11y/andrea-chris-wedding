@@ -286,6 +286,8 @@
 </style>
 
 <script>
+	import { onPageScroll } from '../scripts/pageScroll';
+
 	const hero = document.querySelector<HTMLElement>('[data-hero]');
 	const parallax = document.querySelector<HTMLElement>('[data-hero-parallax]');
 
@@ -433,7 +435,7 @@
 
 			measure();
 			applyParallax();
-			window.addEventListener('scroll', onScroll, { passive: true });
+			onPageScroll(onScroll);
 			window.addEventListener('resize', onResize);
 			window.addEventListener('orientationchange', remountMetrics);
 			coarsePointer.addEventListener('change', remountMetrics);

@@ -347,6 +347,8 @@ const navLinks = [
 </style>
 
 <script>
+	import { onPageScroll } from '../scripts/pageScroll';
+
 	const header = document.querySelector<HTMLElement>('[data-header]');
 	const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
 	const drawer = document.querySelector<HTMLElement>('[data-menu-drawer]');
@@ -431,7 +433,7 @@ const navLinks = [
 
 		syncOverHero();
 		syncHeaderHidden();
-		window.addEventListener('scroll', onScroll, { passive: true });
+		onPageScroll(onScroll);
 		window.addEventListener('resize', syncOverHero, { passive: true });
 	}
 </script>

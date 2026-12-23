@@ -1,27 +1,31 @@
 import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
+import { isIOS } from './pageScroll';
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const HASH_SCROLL_MS = 1150;
 
-const lenis = new Lenis({
-	autoRaf: true,
-	// Hash links are handled below: sticky runways + the itinerary entrance pin
-	// make Lenis' default element targeting stop in the wrong section.
-	anchors: false,
-	allowNestedScroll: true,
-	// autoToggle waits for overflow transitionend (Safari needs 17.4+). On iOS that
-	// often never fires after the intro lock, leaving Lenis stopped — and a stopped
-	// Lenis preventDefault()s touchmove, which kills both scroll and taps.
-	autoToggle: false,
-	stopInertiaOnNavigate: true,
-	lerp: 0.055,
-	wheelMultiplier: 0.75,
-	touchMultiplier: 1.1,
-	// Keep native touch momentum on phones; Lenis only smooths wheel/trackpad.
-	syncTouch: false,
-});
+/**
+ * Lenis is reliable on Android/desktop. iOS Safari native scrolling is the
+ * stable path for sticky scenes, intro unlock, and touch-linked animation.
+ */
+const lenis = isIOS()
+	? null
+	: new Lenis({
+			autoRaf: true,
+			anchors: false,
+			allowNestedScroll: true,
+			autoToggle: false,
+			stopInertiaOnNavigate: true,
+			lerp: 0.055,
+			wheelMultiplier: 0.75,
+			touchMultiplier: 1.1,
+			syncTouch: false,
+		});
 
-window.__lenis = lenis;
+if (lenis) window.__lenis = lenis;
+
+const currentScroll = () => window.__lenis?.scroll ?? window.scrollY;
 
 const clearRootOverflowLock = () => {
 	document.documentElement.style.removeProperty('overflow');
@@ -29,6 +33,11 @@ const clearRootOverflowLock = () => {
 };
 
 const syncStopped = () => {
+	if (!lenis) {
+		clearRootOverflowLock();
+		return;
+	}
+
 	const shouldStop =
 		document.documentElement.classList.contains('intro-active') ||
 		document.body.classList.contains('intro-active') ||
@@ -45,33 +54,32 @@ const syncStopped = () => {
 syncStopped();
 
 window.addEventListener('wedding:intro-finished', () => {
-	// Intro unlock removes classes asynchronously with the fade; sync next frame.
 	requestAnimationFrame(() => {
-		lenis.resize();
+		lenis?.resize();
 		syncStopped();
 	});
 });
 
-const observer = new MutationObserver(syncStopped);
-observer.observe(document.documentElement, {
-	attributes: true,
-	attributeFilter: ['class'],
-});
-observer.observe(document.body, {
-	attributes: true,
-	attributeFilter: ['class'],
-});
+if (lenis) {
+	const observer = new MutationObserver(syncStopped);
+	observer.observe(document.documentElement, {
+		attributes: true,
+		attributeFilter: ['class'],
+	});
+	observer.observe(document.body, {
+		attributes: true,
+		attributeFilter: ['class'],
+	});
+}
 
 reduceMotion.addEventListener('change', () => {
-	lenis.resize();
+	lenis?.resize();
 	syncStopped();
 });
 
 window.addEventListener('pageshow', () => {
 	syncStopped();
 });
-
-const HASH_SCROLL_MS = 1150;
 
 const closeMobileMenu = () => {
 	const header = document.querySelector<HTMLElement>('[data-header]');
@@ -93,7 +101,7 @@ const scrollMarginTop = (el: HTMLElement) => {
 };
 
 const targetTop = (el: HTMLElement) => {
-	const current = lenis.scroll;
+	const current = currentScroll();
 	return Math.max(0, current + el.getBoundingClientRect().top - scrollMarginTop(el));
 };
 
@@ -107,6 +115,24 @@ const clearBypass = () => {
 	}
 };
 
+const scrollToPosition = (top: number, immediate: boolean) => {
+	if (lenis) {
+		lenis.scrollTo(top, {
+			immediate,
+			duration: HASH_SCROLL_MS / 1000,
+			force: true,
+			onComplete: clearBypass,
+		});
+		return;
+	}
+
+	window.scrollTo({
+		top,
+		behavior: immediate || reduceMotion.matches ? 'auto' : 'smooth',
+	});
+	window.setTimeout(clearBypass, immediate ? 80 : HASH_SCROLL_MS + 450);
+};
+
 const scrollToHash = (hash: string, immediate = false) => {
 	const id = decodeURIComponent(hash.replace(/^#/, ''));
 	if (!id) return false;
@@ -116,23 +142,16 @@ const scrollToHash = (hash: string, immediate = false) => {
 
 	closeMobileMenu();
 	syncStopped();
-	lenis.resize();
+	lenis?.resize();
 
 	const top = targetTop(el);
 	const instant = immediate || reduceMotion.matches;
 
 	window.__bypassSectionPins = true;
 	if (bypassTimer) window.clearTimeout(bypassTimer);
-	// Keep the pin off until the jump has painted; itinerary reads scroll on rAF.
 	bypassTimer = window.setTimeout(clearBypass, instant ? 80 : HASH_SCROLL_MS + 450);
 
-	lenis.scrollTo(top, {
-		immediate: instant,
-		duration: HASH_SCROLL_MS / 1000,
-		force: true,
-		onComplete: clearBypass,
-	});
-
+	scrollToPosition(top, instant);
 	return true;
 };
 

@@ -92,6 +92,7 @@ const milestones = [
 	}
 
 	.our-story__sticky {
+		position: -webkit-sticky;
 		position: sticky;
 		top: var(--header-height);
 		display: flex;
@@ -442,6 +443,8 @@ const milestones = [
 </style>
 
 <script>
+	import { onPageScroll } from '../scripts/pageScroll';
+
 	function clamp(value: number, min: number, max: number) {
 		return Math.min(max, Math.max(min, value));
 	}
@@ -554,7 +557,7 @@ const milestones = [
 		};
 
 		update();
-		window.addEventListener('scroll', onScroll, { passive: true });
+		onPageScroll(onScroll);
 		window.addEventListener('resize', onResize, { passive: true });
 	}
 

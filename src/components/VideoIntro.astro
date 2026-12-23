@@ -18,12 +18,30 @@
 		class="h-full w-full object-cover"
 		muted
 		playsinline
+		webkit-playsinline
 		preload="auto"
+		disablepictureinpicture
 		data-video-intro-media
 	>
 		<source src="/videos/envelope.mp4" type="video/mp4" />
 	</video>
+	<p class="video-intro__hint" data-video-intro-hint>Toca para abrir</p>
 </div>
+
+<style>
+	.video-intro__hint {
+		position: absolute;
+		left: 50%;
+		bottom: max(1.75rem, env(safe-area-inset-bottom, 0px));
+		margin: 0;
+		transform: translateX(-50%);
+		font-family: var(--font-sans);
+		font-size: 0.9375rem;
+		letter-spacing: 0.01em;
+		color: rgb(52 64 40 / 0.72);
+		pointer-events: none;
+	}
+</style>
 
 <script>
 	const FADE_LEAD_MS = 2000;
@@ -39,6 +57,12 @@
 		let started = false;
 		let introFinished = false;
 		let rafId = 0;
+
+		video.muted = true;
+		video.defaultMuted = true;
+		video.playsInline = true;
+		video.setAttribute('playsinline', '');
+		video.setAttribute('webkit-playsinline', '');
 
 		const signalIntroFinished = () => {
 			if (introFinished) return;
@@ -65,7 +89,6 @@
 
 		const preventScrollKey = (event: KeyboardEvent) => {
 			if (!SCROLL_KEYS.has(event.key)) return;
-			// Allow Space/Enter on the intro itself to start playback
 			if ((event.key === ' ' || event.key === 'Spacebar' || event.key === 'Enter') && !started) {
 				return;
 			}
@@ -106,7 +129,6 @@
 			document.body.style.removeProperty('position');
 			document.body.style.removeProperty('top');
 			document.body.style.removeProperty('width');
-			// Always reveal the site from the hero
 			jumpToTop();
 			window.__lenis?.start();
 			window.__lenis?.resize();
@@ -127,9 +149,7 @@
 			if (dismissed || fading) return;
 			fading = true;
 			cancelAnimationFrame(rafId);
-			// Start page enter animations as the envelope begins to fade out
 			signalIntroFinished();
-			// Force a style flush so the transition always runs from opacity 1
 			root.style.transition = 'none';
 			root.style.opacity = '1';
 			void root.offsetWidth;
@@ -164,39 +184,50 @@
 
 			const PLAYBACK_RATE = 2;
 
-			const startPlayback = async () => {
+			const startPlayback = () => {
 				if (dismissed || fading || started) return;
 				started = true;
 				root.classList.remove('cursor-pointer');
 				root.style.cursor = 'default';
+				root.querySelector('[data-video-intro-hint]')?.remove();
 
-				// Same user gesture — start site music with the envelope video.
 				window.dispatchEvent(new CustomEvent('wedding:start-music'));
 
 				try {
+					video.muted = true;
 					video.playbackRate = PLAYBACK_RATE;
-					await video.play();
+					const playAttempt = video.play();
 					rafId = requestAnimationFrame(watchFadePoint);
+					void playAttempt.catch(() => {
+						started = false;
+					});
 				} catch {
-					failOpen();
+					started = false;
 				}
 			};
 
-			const onIntroActivate = () => {
-				void startPlayback();
+			const onIntroActivate = (event: Event) => {
+				event.preventDefault();
+				startPlayback();
 			};
 
-			// iOS can drop click after a tiny finger move; pointerup still counts as a tap.
 			root.addEventListener('click', onIntroActivate);
 			root.addEventListener('pointerup', (event) => {
 				if (event.pointerType === 'mouse' && event.button !== 0) return;
-				onIntroActivate();
+				onIntroActivate(event);
 			});
+			root.addEventListener(
+				'touchend',
+				(event) => {
+					onIntroActivate(event);
+				},
+				{ passive: false },
+			);
 
 			root.addEventListener('keydown', (event) => {
 				if (event.key === 'Enter' || event.key === ' ') {
 					event.preventDefault();
-					void startPlayback();
+					startPlayback();
 				}
 			});
 
@@ -206,7 +237,6 @@
 			video.addEventListener('error', failOpen);
 			video.querySelector('source')?.addEventListener('error', failOpen);
 
-			// Show the first frame while waiting for tap
 			const showPosterFrame = () => {
 				try {
 					video.currentTime = 0.001;
@@ -222,15 +252,10 @@
 			}
 
 			window.setTimeout(() => {
-				if (!dismissed && !fading && video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) {
+				if (!dismissed && !fading && !started && video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) {
 					failOpen();
 				}
-			}, 8000);
-
-			// If playback stalls or `ended` never fires, don't leave the page locked.
-			window.setTimeout(() => {
-				if (!dismissed && !fading) failOpen();
-			}, 16000);
+			}, 12000);
 		}
 	}
 </script>

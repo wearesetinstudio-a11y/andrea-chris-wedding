@@ -206,7 +206,13 @@ const START_OFFSET_MS = 1000;
 
 			widget.play();
 			if (fromStart) widget.seekTo(startOffsetMs);
+			playWhenReady = false;
 			setPlaying(true);
+		};
+
+		const retryPlayIfNeeded = () => {
+			if (!playWhenReady) return;
+			playMusic({ fromStart: true });
 		};
 
 		const pauseMusic = () => {
@@ -275,6 +281,20 @@ const START_OFFSET_MS = 1000;
 		window.addEventListener('wedding:start-music', () => {
 			playMusic({ fromStart: true });
 		});
+
+		// iOS often ignores SoundCloud play() that happens after the tap that requested it.
+		window.addEventListener('pointerup', retryPlayIfNeeded, { passive: true });
+		window.addEventListener('touchend', retryPlayIfNeeded, { passive: true });
+
+		if (!document.querySelector('[data-video-intro]')) {
+			const startOnFirstGesture = () => {
+				playMusic({ fromStart: true });
+				window.removeEventListener('pointerup', startOnFirstGesture);
+				window.removeEventListener('touchend', startOnFirstGesture);
+			};
+			window.addEventListener('pointerup', startOnFirstGesture, { passive: true });
+			window.addEventListener('touchend', startOnFirstGesture, { passive: true });
+		}
 
 		window.addEventListener('wedding:spotify-playing', () => {
 			pauseMusic();
