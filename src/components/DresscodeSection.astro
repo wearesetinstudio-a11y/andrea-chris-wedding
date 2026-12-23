@@ -67,6 +67,7 @@ const colors = [
 		--dresscode-open: 89.06vw;
 		background: var(--color-white);
 		color: var(--color-accent);
+		overflow-anchor: none;
 	}
 
 	.dresscode__header {
@@ -105,8 +106,11 @@ const colors = [
 		margin: 0;
 		padding: 0;
 		overflow: hidden;
+		overflow-anchor: none;
 		list-style: none;
 		background: var(--color-white);
+		/* Keep section height stable while the open color changes on phones */
+		min-height: calc((var(--dresscode-row) * 4) + var(--dresscode-open));
 	}
 
 	.dresscode__item {
@@ -216,6 +220,7 @@ const colors = [
 			flex-direction: row;
 			width: 100%;
 			height: clamp(30rem, 42vw, 42rem);
+			min-height: 0;
 			margin: 0;
 		}
 
@@ -311,6 +316,8 @@ const colors = [
 </style>
 
 <script>
+	import { onPageScroll } from '../scripts/pageScroll';
+
 	const INTERVAL_MS = 3000;
 
 	const root = document.querySelector<HTMLElement>('[data-dresscode]');
@@ -326,6 +333,8 @@ const colors = [
 		let timer = 0;
 		let hovering = false;
 		let inView = false;
+		let scrollIdleTimer = 0;
+		let userScrolling = false;
 
 		const setActive = (index: number) => {
 			activeIndex = index;
@@ -344,7 +353,7 @@ const colors = [
 
 		const startAuto = () => {
 			stopAuto();
-			if (!inView || hovering) return;
+			if (!inView || hovering || userScrolling) return;
 			timer = window.setInterval(() => {
 				setActive((activeIndex + 1) % swatches.length);
 			}, INTERVAL_MS);
@@ -370,6 +379,7 @@ const colors = [
 			});
 
 			swatch.addEventListener('focus', () => {
+				if (!fineHover.matches) return;
 				hold();
 			});
 
@@ -377,6 +387,7 @@ const colors = [
 				setActive(index);
 				if (!fineHover.matches) {
 					hovering = false;
+					swatch.blur();
 					startAuto();
 				}
 			});
@@ -398,10 +409,27 @@ const colors = [
 		});
 
 		palette.addEventListener('focusout', (event) => {
+			if (!fineHover.matches) return;
 			const next = event.relatedTarget;
 			if (next instanceof Node && palette.contains(next)) return;
 			release();
 		});
+
+		const markUserScroll = () => {
+			userScrolling = true;
+			stopAuto();
+			if (scrollIdleTimer) window.clearTimeout(scrollIdleTimer);
+			scrollIdleTimer = window.setTimeout(() => {
+				userScrolling = false;
+				startAuto();
+			}, 280);
+		};
+
+		onPageScroll(markUserScroll);
+
+		palette.addEventListener('touchstart', markUserScroll, { passive: true });
+		palette.addEventListener('touchend', markUserScroll, { passive: true });
+		palette.addEventListener('touchcancel', markUserScroll, { passive: true });
 
 		if ('IntersectionObserver' in window) {
 			const observer = new IntersectionObserver(

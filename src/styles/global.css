@@ -45,6 +45,7 @@ html,
 body {
 	/* clip, not hidden: hidden on iOS turns the root into a scroll container and kills sticky */
 	overflow-x: clip;
+	overflow-anchor: none;
 }
 
 /* Keep hash targets clear of the fixed header. */

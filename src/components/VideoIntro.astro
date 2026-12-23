@@ -8,18 +8,27 @@
 
 <div
 	id="video-intro"
-	class="fixed inset-0 z-50 cursor-pointer bg-white"
+	class="video-intro"
 	role="dialog"
 	aria-label="Introducción"
 	aria-modal="true"
 	data-video-intro
 >
+	<img
+		class="video-intro__poster"
+		src="/videos/envelope-poster.jpg"
+		alt=""
+		width="1284"
+		height="716"
+		data-video-intro-poster
+	/>
 	<video
-		class="h-full w-full object-cover"
+		class="video-intro__media"
 		muted
 		playsinline
 		webkit-playsinline
 		preload="auto"
+		poster="/videos/envelope-poster.jpg"
 		disablepictureinpicture
 		data-video-intro-media
 	>
@@ -29,16 +38,47 @@
 </div>
 
 <style>
+	.video-intro {
+		position: fixed;
+		inset: 0;
+		z-index: 50;
+		cursor: pointer;
+		background: #1c2418;
+	}
+
+	.video-intro__poster,
+	.video-intro__media {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	.video-intro__media {
+		z-index: 0;
+	}
+
+	.video-intro__poster {
+		z-index: 1;
+	}
+
+	.video-intro.is-playing .video-intro__poster {
+		opacity: 0;
+	}
+
 	.video-intro__hint {
 		position: absolute;
 		left: 50%;
 		bottom: max(1.75rem, env(safe-area-inset-bottom, 0px));
+		z-index: 1;
 		margin: 0;
 		transform: translateX(-50%);
 		font-family: var(--font-sans);
 		font-size: 0.9375rem;
 		letter-spacing: 0.01em;
-		color: rgb(52 64 40 / 0.72);
+		color: rgb(255 255 255 / 0.88);
+		text-shadow: 0 1px 10px rgb(0 0 0 / 35%);
 		pointer-events: none;
 	}
 </style>
@@ -47,6 +87,7 @@
 	const FADE_LEAD_MS = 2000;
 	const FADE_DURATION_MS = 350;
 	const FAIL_FADE_MS = 500;
+	const PLAYBACK_RATE = 2;
 
 	const root = document.querySelector<HTMLElement>('[data-video-intro]');
 	const video = document.querySelector<HTMLVideoElement>('[data-video-intro-media]');
@@ -55,8 +96,11 @@
 		let dismissed = false;
 		let fading = false;
 		let started = false;
+		let playbackEnded = false;
 		let introFinished = false;
 		let rafId = 0;
+		let safetyTimer = 0;
+		let watchTimer = 0;
 
 		video.muted = true;
 		video.defaultMuted = true;
@@ -134,10 +178,25 @@
 			window.__lenis?.resize();
 		};
 
+		const clearSafetyTimer = () => {
+			if (!safetyTimer) return;
+			window.clearTimeout(safetyTimer);
+			safetyTimer = 0;
+		};
+
+		const stopWatching = () => {
+			cancelAnimationFrame(rafId);
+			rafId = 0;
+			if (!watchTimer) return;
+			window.clearInterval(watchTimer);
+			watchTimer = 0;
+		};
+
 		const removeIntro = () => {
 			if (dismissed) return;
 			dismissed = true;
-			cancelAnimationFrame(rafId);
+			stopWatching();
+			clearSafetyTimer();
 			unlockScroll();
 			signalIntroFinished();
 			root.style.pointerEvents = 'none';
@@ -148,7 +207,9 @@
 		const dismissWithFade = (durationMs = FAIL_FADE_MS) => {
 			if (dismissed || fading) return;
 			fading = true;
-			cancelAnimationFrame(rafId);
+			playbackEnded = true;
+			stopWatching();
+			clearSafetyTimer();
 			signalIntroFinished();
 			root.style.transition = 'none';
 			root.style.opacity = '1';
@@ -158,98 +219,131 @@
 			window.setTimeout(removeIntro, durationMs);
 		};
 
+		const remainingVideoMs = () => {
+			if (!Number.isFinite(video.duration) || video.duration <= 0) return Number.POSITIVE_INFINITY;
+			return (video.duration - video.currentTime) * 1000;
+		};
+
+		const markPlayingFrame = () => {
+			if (video.currentTime > 0.04) root.classList.add('is-playing');
+		};
+
+		const maybeFinishFromPlayback = () => {
+			if (dismissed || fading || !started) return;
+			markPlayingFrame();
+			if (video.ended || remainingVideoMs() <= FADE_LEAD_MS) {
+				dismissWithFade(FADE_DURATION_MS);
+			}
+		};
+
 		const watchFadePoint = () => {
 			if (dismissed || fading) return;
-			if (Number.isFinite(video.duration) && video.duration > 0) {
-				const remainingMs = (video.duration - video.currentTime) * 1000;
-				if (remainingMs <= FADE_LEAD_MS) {
-					dismissWithFade(FADE_DURATION_MS);
-					return;
-				}
+			maybeFinishFromPlayback();
+			if (!dismissed && !fading) {
+				rafId = requestAnimationFrame(watchFadePoint);
 			}
-			rafId = requestAnimationFrame(watchFadePoint);
+		};
+
+		const armSafetyDismiss = () => {
+			clearSafetyTimer();
+			const duration = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 6;
+			// Use 1x duration so a stuck last frame still leaves even if playbackRate is ignored.
+			const waitMs = duration * 1000 + 1200;
+			safetyTimer = window.setTimeout(() => {
+				if (!dismissed && !fading) dismissWithFade(FADE_DURATION_MS);
+			}, waitMs);
 		};
 
 		lockScroll();
 		root.style.opacity = '1';
 
-			const failOpen = () => {
-				dismissWithFade();
-			};
+		const failOpen = () => {
+			dismissWithFade();
+		};
 
-			const PLAYBACK_RATE = 2;
+		const startPlayback = () => {
+			if (dismissed || fading) return;
 
-			const startPlayback = () => {
-				if (dismissed || fading || started) return;
-				started = true;
-				root.classList.remove('cursor-pointer');
-				root.style.cursor = 'default';
-				root.querySelector('[data-video-intro-hint]')?.remove();
-
-				window.dispatchEvent(new CustomEvent('wedding:start-music'));
-
-				try {
-					video.muted = true;
-					video.playbackRate = PLAYBACK_RATE;
-					const playAttempt = video.play();
-					rafId = requestAnimationFrame(watchFadePoint);
-					void playAttempt.catch(() => {
-						started = false;
-					});
-				} catch {
-					started = false;
-				}
-			};
-
-			const onIntroActivate = (event: Event) => {
-				event.preventDefault();
-				startPlayback();
-			};
-
-			root.addEventListener('click', onIntroActivate);
-			root.addEventListener('pointerup', (event) => {
-				if (event.pointerType === 'mouse' && event.button !== 0) return;
-				onIntroActivate(event);
-			});
-			root.addEventListener(
-				'touchend',
-				(event) => {
-					onIntroActivate(event);
-				},
-				{ passive: false },
-			);
-
-			root.addEventListener('keydown', (event) => {
-				if (event.key === 'Enter' || event.key === ' ') {
-					event.preventDefault();
-					startPlayback();
-				}
-			});
-
-			video.addEventListener('ended', () => {
-				if (!fading) dismissWithFade(FADE_DURATION_MS);
-			});
-			video.addEventListener('error', failOpen);
-			video.querySelector('source')?.addEventListener('error', failOpen);
-
-			const showPosterFrame = () => {
-				try {
-					video.currentTime = 0.001;
-				} catch {
-					// Ignore seek errors before metadata is ready
-				}
-			};
-
-			if (video.readyState >= HTMLMediaElement.HAVE_METADATA) {
-				showPosterFrame();
-			} else {
-				video.addEventListener('loadedmetadata', showPosterFrame, { once: true });
+			if (started) {
+				if (playbackEnded || video.ended) dismissWithFade(FADE_DURATION_MS);
+				return;
 			}
 
-			window.setTimeout(() => {
-				if (!dismissed && !fading && !started && video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) {
-					failOpen();
-				}
-			}, 12000);
+			started = true;
+			root.classList.remove('cursor-pointer');
+			root.style.cursor = 'default';
+			root.querySelector('[data-video-intro-hint]')?.remove();
+
+			window.dispatchEvent(new CustomEvent('wedding:start-music'));
+
+			try {
+				video.muted = true;
+				video.playbackRate = PLAYBACK_RATE;
+				const playAttempt = video.play();
+				rafId = requestAnimationFrame(watchFadePoint);
+				watchTimer = window.setInterval(maybeFinishFromPlayback, 120);
+				armSafetyDismiss();
+				void playAttempt
+					.then(() => {
+						video.playbackRate = PLAYBACK_RATE;
+						armSafetyDismiss();
+					})
+					.catch(() => {
+						if (video.paused && video.currentTime < 0.05) started = false;
+					});
+			} catch {
+				started = false;
+			}
+		};
+
+		const onIntroActivate = (event: Event) => {
+			event.preventDefault();
+			startPlayback();
+		};
+
+		root.addEventListener('click', onIntroActivate);
+		root.addEventListener('pointerup', (event) => {
+			if (event.pointerType === 'mouse' && event.button !== 0) return;
+			onIntroActivate(event);
+		});
+		root.addEventListener(
+			'touchend',
+			(event) => {
+				onIntroActivate(event);
+			},
+			{ passive: false },
+		);
+
+		root.addEventListener('keydown', (event) => {
+			if (event.key === 'Enter' || event.key === ' ') {
+				event.preventDefault();
+				startPlayback();
+			}
+		});
+
+		video.addEventListener('play', () => {
+			video.playbackRate = PLAYBACK_RATE;
+		});
+		video.addEventListener('playing', markPlayingFrame);
+		video.addEventListener('timeupdate', maybeFinishFromPlayback);
+		video.addEventListener('ended', () => {
+			playbackEnded = true;
+			if (!fading) dismissWithFade(FADE_DURATION_MS);
+		});
+		video.addEventListener('pause', () => {
+			if (!started || dismissed || fading) return;
+			if (video.ended || remainingVideoMs() <= 180) {
+				playbackEnded = true;
+				dismissWithFade(FADE_DURATION_MS);
+			}
+		});
+		video.addEventListener('error', failOpen);
+		video.querySelector('source')?.addEventListener('error', failOpen);
+
+		window.setTimeout(() => {
+			if (!dismissed && !fading && !started && video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) {
+				failOpen();
+			}
+		}, 12000);
 	}
 </script>
