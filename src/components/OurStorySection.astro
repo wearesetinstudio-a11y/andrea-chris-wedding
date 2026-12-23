@@ -87,7 +87,7 @@ const milestones = [
 <style>
 	.our-story {
 		position: relative;
-		height: 300svh;
+		height: calc(var(--stable-svh, 100svh) * 3);
 		background: var(--color-white);
 	}
 
@@ -98,7 +98,7 @@ const milestones = [
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		height: calc(100svh - var(--header-height));
+		height: calc(var(--stable-svh, 100svh) - var(--header-height));
 		width: 100%;
 		overflow: hidden;
 		box-sizing: border-box;
@@ -318,7 +318,7 @@ const milestones = [
 			gap: 0.7rem;
 			z-index: calc(1 + var(--fan, 0));
 			/* Rise from below the viewport so cards feel like they enter the screen */
-			transform: translate3d(0, calc((1 - var(--enter, 0)) * 110vh), 0)
+			transform: translate3d(0, calc((1 - var(--enter, 0)) * var(--stable-svh, 100svh) * 1.1), 0)
 				perspective(1000px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y))
 				rotate(var(--rot, 0deg));
 		}
@@ -348,22 +348,21 @@ const milestones = [
 		}
 	}
 
-	@media (max-height: 720px) and (max-width: 1023px) {
-		.our-story__layout {
+	@media (max-width: 1023px) {
+		:global(html.is-short-viewport) .our-story__layout {
 			gap: 1.15rem;
 		}
 
-		.our-story__stack {
+		:global(html.is-short-viewport) .our-story__stack {
 			width: min(100%, 16.5rem);
 			aspect-ratio: 2.2 / 1;
 		}
 
-		.our-story__polaroid {
+		:global(html.is-short-viewport) .our-story__polaroid {
 			width: 42%;
 			left: calc(var(--fan, 0) * 29%);
 			padding: 0.35rem 0.35rem 0.45rem;
 		}
-
 	}
 
 </style>

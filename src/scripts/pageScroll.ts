@@ -52,7 +52,17 @@ const start = () => {
 
 	window.addEventListener('scroll', schedule, { passive: true });
 	document.addEventListener('scroll', schedule, { passive: true, capture: true });
-	window.addEventListener('resize', schedule, { passive: true });
+
+	let lastViewportWidth = window.innerWidth;
+	window.addEventListener(
+		'resize',
+		() => {
+			if (window.innerWidth === lastViewportWidth) return;
+			lastViewportWidth = window.innerWidth;
+			schedule();
+		},
+		{ passive: true },
+	);
 
 	window.addEventListener('touchstart', startTouchLoop, { passive: true });
 	window.addEventListener('touchmove', schedule, { passive: true });

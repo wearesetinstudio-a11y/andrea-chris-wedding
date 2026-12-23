@@ -25,6 +25,49 @@ const ogImageURL = new URL('/og.jpg', canonicalURL);
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<script is:inline>
+			(() => {
+				const root = document.documentElement;
+				const coarse = window.matchMedia('(hover: none), (pointer: coarse)');
+				let lastWidth = window.innerWidth;
+
+				const readUnit = (unit) => {
+					const probe = document.createElement('div');
+					probe.style.cssText =
+						'position:absolute;left:0;top:0;width:0;visibility:hidden;pointer-events:none;height:100' +
+						unit;
+					root.appendChild(probe);
+					const height = probe.offsetHeight;
+					probe.remove();
+					return height;
+				};
+
+				const lockViewport = () => {
+					const svh = readUnit('svh') || window.innerHeight;
+					const lvh = readUnit('lvh') || svh;
+					root.style.setProperty('--stable-svh', svh + 'px');
+					root.style.setProperty('--stable-lvh', lvh + 'px');
+					root.classList.toggle('is-short-viewport', svh <= 720);
+					root.classList.toggle('is-compact-viewport', svh <= 700);
+				};
+
+				lockViewport();
+
+				const relockIfWidthChanged = () => {
+					if (window.innerWidth === lastWidth && coarse.matches) return;
+					lastWidth = window.innerWidth;
+					lockViewport();
+				};
+
+				window.addEventListener('resize', relockIfWidthChanged);
+				window.addEventListener('orientationchange', () => {
+					window.setTimeout(() => {
+						lastWidth = window.innerWidth;
+						lockViewport();
+					}, 350);
+				});
+			})();
+		</script>
 		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 		<link rel="icon" href="/favicon-dark.svg" type="image/svg+xml" media="(prefers-color-scheme: light)" />
 		<link rel="icon" href="/favicon-white.svg" type="image/svg+xml" media="(prefers-color-scheme: dark)" />

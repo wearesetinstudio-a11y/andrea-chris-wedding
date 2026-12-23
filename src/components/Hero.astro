@@ -47,9 +47,8 @@
 		display: flex;
 		flex-direction: column;
 		/* Fill first viewport under the transparent fixed header.
-		   lvh stays put when mobile browser chrome shows or hides. */
-		height: 100svh;
-		height: 100lvh;
+		   Pixel height is locked so mobile chrome cannot resize the photo. */
+		height: var(--stable-svh, 100svh);
 		min-height: 28rem;
 		margin-top: calc(var(--header-height) * -1);
 		padding: 0;
@@ -316,13 +315,19 @@
 			};
 
 			const applyParallax = () => {
+				if (!finePointer.matches) {
+					parallax.style.setProperty('--parallax-x', '0px');
+					parallax.style.setProperty('--parallax-y', '0px');
+					return;
+				}
+
 				const scrolled = window.scrollY - heroTop;
 				const progress = Math.min(Math.max(scrolled / heroHeight, 0), 1);
 				/* Whole pixels — subpixel Y on mobile reads as shake */
 				const scrollOffset = Math.round(progress * heroHeight * scrollFactor());
 
-				const shiftX = finePointer.matches ? -currentX * maxCursorShift : 0;
-				const shiftY = finePointer.matches ? -currentY * maxCursorShift : 0;
+				const shiftX = -currentX * maxCursorShift;
+				const shiftY = -currentY * maxCursorShift;
 
 				parallax.style.setProperty('--parallax-x', `${shiftX}px`);
 				parallax.style.setProperty('--parallax-y', `${Math.round(scrollOffset + shiftY)}px`);
@@ -377,12 +382,16 @@
 			};
 
 			const onScroll = () => {
+				if (!finePointer.matches) return;
 				/* One update per frame; no getBoundingClientRect during scroll */
 				if (running) return;
 				startLoop();
 			};
 
+			let lastViewportWidth = window.innerWidth;
 			const onResize = () => {
+				if (window.innerWidth === lastViewportWidth) return;
+				lastViewportWidth = window.innerWidth;
 				measure();
 				applyParallax();
 			};

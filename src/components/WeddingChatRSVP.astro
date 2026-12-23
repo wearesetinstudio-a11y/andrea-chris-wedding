@@ -1065,8 +1065,8 @@ const {
 	@media (min-width: 900px) {
 		.rsvp {
 			--rsvp-inset-x: max(1.5rem, 2.75vw);
-			--rsvp-inset-y: max(1.5rem, 4.5svh);
-			min-height: 100svh;
+			--rsvp-inset-y: max(1.5rem, calc(var(--stable-svh, 100svh) * 0.045));
+			min-height: var(--stable-svh, 100svh);
 		}
 
 		.rsvp__shell {
@@ -1084,7 +1084,7 @@ const {
 			aspect-ratio: auto;
 			max-height: none;
 			height: auto;
-			min-height: calc(100svh - (var(--rsvp-inset-y) * 2));
+			min-height: calc(var(--stable-svh, 100svh) - (var(--rsvp-inset-y) * 2));
 			align-self: stretch;
 			margin: 0;
 		}

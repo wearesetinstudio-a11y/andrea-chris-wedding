@@ -69,7 +69,7 @@
 <style>
 	.letter-pull {
 		position: relative;
-		height: 300svh;
+		height: calc(var(--stable-svh, 100svh) * 3);
 		background: var(--color-surface);
 	}
 
@@ -81,7 +81,7 @@
 		display: flex;
 		align-items: center;
 		/* svh only — dvh jumps when mobile browser chrome shows/hides mid-scroll */
-		height: calc(100svh - var(--header-height));
+		height: calc(var(--stable-svh, 100svh) - var(--header-height));
 		width: 100%;
 		overflow: hidden;
 		/* Match FAQ / Footer / RSVP horizontal inset; keep clear space above next section */
@@ -382,8 +382,8 @@
 		}
 	}
 
-	@media (max-height: 700px) and (min-width: 768px) {
-		.letter-pull__clip {
+	@media (min-width: 768px) {
+		:global(html.is-compact-viewport) .letter-pull__clip {
 			width: min(100%, 24rem);
 		}
 	}

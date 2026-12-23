@@ -182,7 +182,7 @@ const calendarYear = itineraryDays[0]?.year ?? '2027';
 		--itinerary-nav: #e8e8e4;
 		position: relative;
 		/* Runway tuned so tears feel smooth but not sluggish */
-		height: calc(var(--itinerary-days) * 150svh);
+		height: calc(var(--itinerary-days) * var(--stable-svh, 100svh) * 1.5);
 		background: var(--itinerary-surface);
 	}
 
@@ -193,14 +193,14 @@ const calendarYear = itineraryDays[0]?.year ?? '2027';
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		height: 100svh;
+		height: var(--stable-svh, 100svh);
 		width: 100%;
 		/* Clip only at the viewport edge so torn sheets can leave the calendar */
 		overflow: hidden;
 		padding:
 			calc(var(--header-height) + 0.1rem)
 			var(--page-inset)
-			clamp(0.5rem, 1.5vh, 1rem);
+			clamp(0.5rem, calc(var(--stable-svh, 100svh) * 0.015), 1rem);
 		box-sizing: border-box;
 	}
 
@@ -209,7 +209,7 @@ const calendarYear = itineraryDays[0]?.year ?? '2027';
 		flex-direction: column;
 		align-items: center;
 		justify-content: center;
-		gap: clamp(1.35rem, 3.2vh, 2.1rem);
+		gap: clamp(1.35rem, calc(var(--stable-svh, 100svh) * 0.032), 2.1rem);
 		width: 100%;
 		max-width: 54rem;
 	}
@@ -301,7 +301,7 @@ const calendarYear = itineraryDays[0]?.year ?? '2027';
 	 * "pass through" the white card underneath.
 	 */
 	.itinerary__pages {
-		--page-min-h: clamp(24.5rem, 56svh, 31rem);
+		--page-min-h: clamp(24.5rem, calc(var(--stable-svh, 100svh) * 0.56), 31rem);
 		position: relative;
 		z-index: 1;
 		display: grid;
@@ -458,7 +458,7 @@ const calendarYear = itineraryDays[0]?.year ?? '2027';
 		flex-direction: column;
 		align-items: center;
 		justify-content: center;
-		gap: clamp(0.85rem, 2.2vh, 1.35rem);
+		gap: clamp(0.85rem, calc(var(--stable-svh, 100svh) * 0.022), 1.35rem);
 		width: 100%;
 		height: 100%;
 		min-height: var(--page-min-h);
@@ -537,7 +537,7 @@ const calendarYear = itineraryDays[0]?.year ?? '2027';
 		display: flex;
 		flex-direction: column;
 		align-items: stretch;
-		gap: clamp(0.85rem, 2.2vh, 1.35rem);
+		gap: clamp(0.85rem, calc(var(--stable-svh, 100svh) * 0.022), 1.35rem);
 		width: fit-content;
 		max-width: 100%;
 		margin-inline: auto;
@@ -660,7 +660,7 @@ const calendarYear = itineraryDays[0]?.year ?? '2027';
 		}
 
 		.itinerary__frame {
-			gap: clamp(0.75rem, 2vh, 1.15rem);
+			gap: clamp(0.75rem, calc(var(--stable-svh, 100svh) * 0.02), 1.15rem);
 			width: 100%;
 			max-height: 100%;
 		}
@@ -671,7 +671,7 @@ const calendarYear = itineraryDays[0]?.year ?? '2027';
 
 		.itinerary__pages {
 			/* Shorter pad so title + card + arrows fit in dvh */
-			--page-min-h: clamp(18.5rem, 48svh, 23rem);
+			--page-min-h: clamp(18.5rem, calc(var(--stable-svh, 100svh) * 0.48), 23rem);
 		}
 
 		.itinerary__stage {
@@ -680,7 +680,7 @@ const calendarYear = itineraryDays[0]?.year ?? '2027';
 			justify-content: center;
 			align-items: center;
 			/* Extra space between calendar and arrows below */
-			gap: clamp(1.15rem, 3.2vh, 1.65rem) 1.35rem;
+			gap: clamp(1.15rem, calc(var(--stable-svh, 100svh) * 0.032), 1.65rem) 1.35rem;
 			max-width: min(100%, 26rem);
 		}
 
@@ -710,12 +710,12 @@ const calendarYear = itineraryDays[0]?.year ?? '2027';
 		}
 
 		.itinerary-card__face {
-			gap: clamp(0.55rem, 1.6vh, 0.9rem);
+			gap: clamp(0.55rem, calc(var(--stable-svh, 100svh) * 0.016), 0.9rem);
 			padding: clamp(0.95rem, 2.8vw, 1.25rem) clamp(0.85rem, 3vw, 1.2rem);
 		}
 
 		.itinerary-card__body {
-			gap: clamp(0.55rem, 1.6vh, 0.9rem);
+			gap: clamp(0.55rem, calc(var(--stable-svh, 100svh) * 0.016), 0.9rem);
 		}
 
 		.itinerary-card__day {
@@ -736,18 +736,16 @@ const calendarYear = itineraryDays[0]?.year ?? '2027';
 		}
 	}
 
-	@media (max-height: 720px) {
-		.itinerary__pages {
-			--page-min-h: clamp(17.5rem, 48svh, 23rem);
-		}
+	:global(html.is-short-viewport) .itinerary__pages {
+		--page-min-h: clamp(17.5rem, calc(var(--stable-svh, 100svh) * 0.48), 23rem);
+	}
 
-		.itinerary-card__day {
-			font-size: clamp(3.25rem, 12vw, 5rem);
-		}
+	:global(html.is-short-viewport) .itinerary-card__day {
+		font-size: clamp(3.25rem, 12vw, 5rem);
+	}
 
-		.itinerary-card__desc {
-			font-size: clamp(0.72rem, 1.7vw, 0.84rem);
-		}
+	:global(html.is-short-viewport) .itinerary-card__desc {
+		font-size: clamp(0.72rem, 1.7vw, 0.84rem);
 	}
 
 </style>

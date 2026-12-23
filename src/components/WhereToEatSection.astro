@@ -261,7 +261,7 @@ const cards = [
 		 */
 		top: min(
 			calc(var(--header-height) + 0.15rem),
-			calc(90svh - 100%)
+			calc(var(--stable-svh, 100svh) * 0.9 - 100%)
 		);
 		--rot-mobile: -0.65deg;
 	}
@@ -275,7 +275,7 @@ const cards = [
 		 * Push Coffee down ~half viewport so it only starts entering
 		 * when the end of Gastronomía sits around mid-screen.
 		 */
-		margin-top: 50svh;
+		margin-top: calc(var(--stable-svh, 100svh) * 0.5);
 		--rot-mobile: 0.5deg;
 	}
 
