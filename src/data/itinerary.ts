@@ -30,7 +30,7 @@ export const itineraryDays: ItineraryDay[] = [
 		label: 'The Night Before',
 		weekday: 'Viernes',
 		description:
-			'Estaremos en Boquete Brewing Company tomando unas cervezas y calentando motores para el gran día. Llégate!',
+			'Estaremos en Boquete Brewing Company tomando unas cervezas y calentando motores. Llégate!',
 		events: [
 			{
 				time: '8:30 p. m.',
