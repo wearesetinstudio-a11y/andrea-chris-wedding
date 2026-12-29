@@ -29,7 +29,7 @@ const playlistId = import.meta.env.SPOTIFY_PLAYLIST_ID ?? '';
 				style="--reveal-delay: 100ms"
 			>
 				*Al solicitar una canción, aceptas los términos y condiciones de quedarte hasta el
-				final.*
+				final de la noche*
 			</p>
 		</header>
 
@@ -1648,6 +1648,12 @@ const playlistId = import.meta.env.SPOTIFY_PLAYLIST_ID ?? '';
 		playlistMore.addEventListener('click', () => {
 			renderPlaylist(playlistTracksCache, !playlistExpanded);
 		});
+
+		const stopPreviewIfAway = () => {
+			if (document.hidden) stopPreview();
+		};
+		document.addEventListener('visibilitychange', stopPreviewIfAway);
+		window.addEventListener('pagehide', stopPreview);
 
 		syncClear();
 		void loadPlaylist();

@@ -164,6 +164,8 @@ const START_OFFSET_MS = 1000;
 		let ready = false;
 		let playWhenReady = false;
 		let isPlaying = false;
+		let heldForBackground = false;
+		const widgetSrc = iframe.src;
 
 		const setPlaying = (next: boolean) => {
 			isPlaying = next;
@@ -191,6 +193,8 @@ const START_OFFSET_MS = 1000;
 		const startOffsetMs = Number(root.dataset.startOffsetMs) || 1000;
 
 		const playMusic = ({ fromStart = false }: { fromStart?: boolean } = {}) => {
+			if (heldForBackground || document.hidden) return;
+
 			if (!widget || !ready) {
 				playWhenReady = true;
 				setPlaying(true);
@@ -214,6 +218,29 @@ const START_OFFSET_MS = 1000;
 			setPlaying(false);
 		};
 
+		const stopForBackground = () => {
+			heldForBackground = true;
+			pauseMusic();
+		};
+
+		const unloadWidget = () => {
+			stopForBackground();
+			ready = false;
+			widget = null;
+			if (iframe.getAttribute('src') !== 'about:blank') iframe.src = 'about:blank';
+		};
+
+		const restoreWidget = () => {
+			heldForBackground = false;
+			if (iframe.getAttribute('src') === widgetSrc) return;
+
+			ready = false;
+			widget = null;
+			iframe.src = widgetSrc;
+			const win = window as Window & { SC?: SoundCloudWidgetFactory };
+			if (win.SC?.Widget) bindWidget(win.SC);
+		};
+
 		const toggleMusic = () => {
 			if (!widget || !ready) {
 				playMusic({ fromStart: true });
@@ -231,10 +258,22 @@ const START_OFFSET_MS = 1000;
 
 			widget.bind(SC.Widget.Events.READY, () => {
 				ready = true;
+				if (heldForBackground || document.hidden) {
+					widget?.pause();
+					setPlaying(false);
+					return;
+				}
 				if (playWhenReady) playMusic({ fromStart: true });
 			});
 
-			widget.bind(SC.Widget.Events.PLAY, () => setPlaying(true));
+			widget.bind(SC.Widget.Events.PLAY, () => {
+				if (heldForBackground || document.hidden) {
+					widget?.pause();
+					setPlaying(false);
+					return;
+				}
+				setPlaying(true);
+			});
 			widget.bind(SC.Widget.Events.PAUSE, () => setPlaying(false));
 			widget.bind(SC.Widget.Events.FINISH, () => {
 				// Loop from the beginning when the track ends.
@@ -291,6 +330,19 @@ const START_OFFSET_MS = 1000;
 
 		window.addEventListener('wedding:spotify-playing', () => {
 			pauseMusic();
+		});
+
+		document.addEventListener('visibilitychange', () => {
+			if (document.hidden) unloadWidget();
+			else restoreWidget();
+		});
+
+		window.addEventListener('pagehide', () => {
+			unloadWidget();
+		});
+
+		window.addEventListener('pageshow', () => {
+			if (!document.hidden) restoreWidget();
 		});
 
 		(window as Window & { __weddingMusic?: WeddingMusicApi }).__weddingMusic = {
