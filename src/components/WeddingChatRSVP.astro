@@ -18,7 +18,7 @@ const {
 <section
 	id="rsvp"
 	class="rsvp"
-	aria-label="Chat de confirmación"
+	aria-label="RSVP — Chat de confirmación"
 	data-wedding-rsvp
 >
 
@@ -38,6 +38,7 @@ const {
 			<div class="rsvp__chat">
 				<div class="rsvp__thread" data-thread role="log" aria-live="polite" aria-relevant="additions">
 					<div class="rsvp__stack">
+						<p class="rsvp__kicker" data-reveal>RSVP</p>
 						<h2 class="rsvp__title" data-reveal>Chat de confirmación</h2>
 						<div class="rsvp__thread-inner" data-thread-inner></div>
 					</div>
@@ -74,12 +75,10 @@ const {
 		return;
 
 	const TYPING_MS = 3000;
-	const MAX_GUESTS = 5;
 
-	/** @type {{ attending: boolean | null, guests: number, name: string, email: string }} */
+	/** @type {{ attending: boolean | null, name: string, email: string }} */
 	const state = {
 		attending: null,
-		guests: 0,
 		name: '',
 		email: '',
 	};
@@ -118,7 +117,7 @@ const {
 	/**
 	 * User answers are tappable — rewind the conversation to that step.
 	 * @param {string} text
-	 * @param {'attendance' | 'guests' | 'contact'} step
+	 * @param {'attendance' | 'contact'} step
 	 */
 	function addUserBubble(text, step) {
 		const el = addBubble('user', text);
@@ -139,7 +138,7 @@ const {
 		return el;
 	}
 
-	/** @param {'attendance' | 'guests' | 'contact'} step */
+	/** @param {'attendance' | 'contact'} step */
 	function rewindTo(step) {
 		if (busy) return;
 
@@ -155,14 +154,9 @@ const {
 		}
 
 		if (step === 'attendance') {
-			state.guests = 0;
 			state.name = '';
 			state.email = '';
 			renderAttendanceControls();
-		} else if (step === 'guests') {
-			state.name = '';
-			state.email = '';
-			renderGuestControls();
 		} else {
 			renderContactControls();
 		}
@@ -260,72 +254,6 @@ const {
 
 		paint();
 		row.append(group, arrowWrap);
-		controls.appendChild(row);
-	}
-
-	function guestLabel(count) {
-		if (count <= 0) return 'Solo yo';
-		if (count === 1) return 'Yo + 1 invitado';
-		return `Yo + ${count} invitados`;
-	}
-
-	function renderGuestControls() {
-		clearControls();
-		controls.dataset.mode = 'guests';
-
-		const row = document.createElement('div');
-		row.className = 'rsvp__row rsvp__row--guests';
-
-		const labelBtn = document.createElement('button');
-		labelBtn.type = 'button';
-		labelBtn.className = 'rsvp__guest-label';
-		labelBtn.textContent = guestLabel(state.guests);
-
-		const steppers = document.createElement('div');
-		steppers.className = 'rsvp__steppers';
-
-		const minus = document.createElement('button');
-		minus.type = 'button';
-		minus.className = 'rsvp__step';
-		minus.dataset.press = '';
-		minus.setAttribute('aria-label', 'Menos invitados');
-		minus.textContent = '−';
-
-		const plus = document.createElement('button');
-		plus.type = 'button';
-		plus.className = 'rsvp__step';
-		plus.dataset.press = '';
-		plus.setAttribute('aria-label', 'Más invitados');
-		plus.textContent = '+';
-
-		const sync = () => {
-			labelBtn.textContent = guestLabel(state.guests);
-			minus.disabled = state.guests <= 0;
-			plus.disabled = state.guests >= MAX_GUESTS;
-		};
-
-		minus.addEventListener('click', () => {
-			if (state.guests > 0) {
-				state.guests -= 1;
-				sync();
-			}
-		});
-		plus.addEventListener('click', () => {
-			if (state.guests < MAX_GUESTS) {
-				state.guests += 1;
-				sync();
-			}
-		});
-
-		sync();
-		steppers.append(minus, plus);
-
-		const arrow = arrowButton(true, () => {
-			if (busy) return;
-			void onGuestConfirm();
-		});
-
-		row.append(labelBtn, steppers, arrow);
 		controls.appendChild(row);
 	}
 
@@ -436,7 +364,6 @@ const {
 			Nombre: state.name,
 			Correo: state.email,
 			Asistencia: attendanceLabel(),
-			Invitados: guestLabel(state.guests),
 		};
 
 		try {
@@ -470,17 +397,8 @@ const {
 
 		await withTyping([
 			'Genial! Tengo muchas ganas de verte allí!',
-			'Vienes solo o con alguien?',
+			'Podrías dejarnos tus datos?',
 		]);
-		busy = false;
-		renderGuestControls();
-	}
-
-	async function onGuestConfirm() {
-		busy = true;
-		renderIdleArrow();
-		addUserBubble(guestLabel(state.guests), 'guests');
-		await withTyping(['Maravilloso! Podrías dejarnos tus datos?']);
 		busy = false;
 		renderContactControls();
 	}
@@ -590,6 +508,16 @@ const {
 		padding-bottom: 1.35rem;
 	}
 
+	.rsvp__kicker {
+		margin: 0 0 0.9rem;
+		font-family: var(--font-sans);
+		font-size: 0.75rem;
+		font-weight: 500;
+		line-height: 1;
+		letter-spacing: 0.16em;
+		color: var(--rsvp-muted);
+	}
+
 	.rsvp__title {
 		margin: 0 0 1.1rem;
 		font-family: var(--font-serif);
@@ -623,7 +551,7 @@ const {
 		font-size: 0.9375rem;
 		font-weight: 400;
 		line-height: 1.4;
-		border-radius: var(--radius-button);
+		border-radius: 1.4rem;
 		animation: rsvp-in 0.35s ease both;
 	}
 
@@ -724,10 +652,6 @@ const {
 
 	.rsvp__row--end {
 		justify-content: flex-end;
-	}
-
-	.rsvp__row--guests {
-		align-items: stretch;
 	}
 
 	.rsvp__choice-group {
@@ -875,58 +799,6 @@ const {
 	.rsvp__arrow.is-ready:not(:disabled):active,
 	.rsvp__arrow.is-ready:not(:disabled).is-pressed {
 		opacity: 0.92;
-		transform: scale(1.04);
-	}
-
-	.rsvp__guest-label {
-		flex: 1;
-		min-width: 0;
-		padding: 0.85rem 1rem;
-		border: 1px solid var(--rsvp-control-border);
-		border-radius: var(--radius-button);
-		background: transparent;
-		color: var(--rsvp-text);
-		font-family: var(--font-sans);
-		font-size: 0.9375rem;
-		text-align: left;
-		pointer-events: none;
-	}
-
-	.rsvp__steppers {
-		display: flex;
-		gap: 0.45rem;
-	}
-
-	.rsvp__step {
-		display: grid;
-		place-items: center;
-		width: 3.1rem;
-		min-height: 3.1rem;
-		border: 1px solid var(--rsvp-control-border);
-		border-radius: var(--radius-button);
-		background: var(--rsvp-bubble);
-		color: var(--rsvp-text);
-		font-size: 1.15rem;
-		line-height: 1;
-		transition:
-			opacity 0.2s ease,
-			transform 0.2s ease;
-	}
-
-	.rsvp__step:disabled {
-		opacity: 0.35;
-		cursor: default;
-	}
-
-	@media (hover: hover) and (pointer: fine) {
-		.rsvp__step:not(:disabled):hover,
-		.rsvp__step:not(:disabled):focus-visible {
-			transform: scale(1.04);
-		}
-	}
-
-	.rsvp__step:not(:disabled):active,
-	.rsvp__step:not(:disabled).is-pressed {
 		transform: scale(1.04);
 	}
 
@@ -1106,6 +978,11 @@ const {
 			padding-bottom: 1.5rem;
 		}
 
+		.rsvp__kicker {
+			margin-bottom: 1.05rem;
+			font-size: 0.8125rem;
+		}
+
 		.rsvp__title {
 			margin-bottom: 1.25rem;
 			font-size: clamp(2.35rem, 3.2vw, 3.15rem);
@@ -1118,6 +995,7 @@ const {
 		.rsvp__bubble {
 			font-size: 1rem;
 			padding: 0.8rem 1rem;
+			border-radius: 1.55rem;
 		}
 
 		.rsvp__choice {
@@ -1125,8 +1003,7 @@ const {
 			padding: 0.95rem 1rem;
 		}
 
-		.rsvp__arrow,
-		.rsvp__step {
+		.rsvp__arrow {
 			width: 3.35rem;
 			min-height: 3.35rem;
 		}
