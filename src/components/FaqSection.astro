@@ -28,9 +28,35 @@ const faqItems = [
 		],
 	},
 	{
+		question: '¿Necesitas makeup & hair?',
+		answer: [
+			'La maquillista de la novia tiene 7 cupos disponibles para invitadas. ¿Te apuntas?',
+			'Escríbele a la novia.',
+		],
+	},
+	{
 		question: '¿Los niños pueden asistir?',
 		answer:
 			'Amamos a los más pequeños, pero para esta ocasión hemos preparado una celebración solo para adultos. Queremos que disfruten, celebren y compartan con nosotros una noche muy especial.',
+	},
+	{
+		question: '¿Tienen lista de regalos?',
+		answer:
+			'El mejor regalo es tenerlos con nosotros en Boquete. Si desean tener un detalle adicional, tendremos lluvia de sobres.',
+		copyFields: [
+			{
+				label: 'CUENTA',
+				display: '0472380202517',
+				copy: '0472380202517',
+				aria: 'Copiar número de cuenta 0472380202517',
+			},
+			{
+				label: 'YAPPY',
+				display: '(+507) 6997 9321',
+				copy: '+507 6997 9321',
+				aria: 'Copiar número Yappy (+507) 6997 9321',
+			},
+		],
 	},
 ];
 
@@ -101,6 +127,49 @@ const answersOf = (answer: string | string[]) => (Array.isArray(answer) ? answer
 											/>
 										</span>
 									</a>
+								)}
+								{'copyFields' in item && item.copyFields && (
+									<div class="faq__copy-fields">
+										{item.copyFields.map((field) => (
+											<div class="faq__copy-field">
+												<span class="faq__copy-label">{field.label}</span>
+												<button
+													type="button"
+													class="faq__copy"
+													data-faq-copy
+													data-copy-value={field.copy}
+													data-press
+													aria-label={field.aria}
+												>
+													<span class="faq__copy-number">{field.display}</span>
+													<span class="faq__copy-icon" aria-hidden="true">
+														<img
+															class="faq__copy-icon-copy"
+															src="/copy-icon.svg"
+															alt=""
+															width="20"
+															height="20"
+															draggable="false"
+														/>
+														<svg
+															class="faq__copy-icon-check"
+															viewBox="0 0 20 20"
+															fill="none"
+															xmlns="http://www.w3.org/2000/svg"
+														>
+															<path
+																d="M4 10.5L8.2 14.5L16 5.5"
+																stroke="currentColor"
+																stroke-width="2"
+																stroke-linecap="round"
+																stroke-linejoin="round"
+															/>
+														</svg>
+													</span>
+												</button>
+											</div>
+										))}
+									</div>
 								)}
 							</div>
 						</div>
@@ -232,6 +301,120 @@ const answersOf = (answer: string | string[]) => (Array.isArray(answer) ? answer
 		padding-bottom: 1.35rem;
 	}
 
+	.faq__panel-inner:has(.faq__copy-fields) .faq__answer:last-child {
+		padding-bottom: 0;
+	}
+
+	.faq__copy-fields {
+		display: flex;
+		flex-direction: column;
+		align-items: stretch;
+		gap: 0.75rem;
+		width: 100%;
+		max-width: 22rem;
+		margin-top: 1.35rem;
+		padding-bottom: 1.35rem;
+	}
+
+	.faq__copy-field {
+		display: grid;
+		grid-template-columns: 4.25rem minmax(0, 1fr);
+		align-items: center;
+		gap: 0.65rem;
+		width: 100%;
+	}
+
+	.faq__copy-label {
+		font-family: var(--font-sans);
+		font-size: 0.6875rem;
+		font-weight: 600;
+		letter-spacing: 0.06em;
+		line-height: 1;
+		text-align: left;
+		color: color-mix(in srgb, var(--color-accent) 72%, #fff);
+	}
+
+	.faq__copy {
+		display: inline-flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.65rem;
+		width: 100%;
+		margin: 0;
+		padding: 0.85rem 1rem;
+		border: 0;
+		border-radius: 0.35rem;
+		background: #f9f9f8;
+		color: var(--color-accent);
+		cursor: pointer;
+		transition:
+			background-color 0.2s ease,
+			transform 0.2s ease;
+	}
+
+	.faq__copy-number {
+		font-family: var(--font-sans);
+		font-size: 0.9375rem;
+		font-weight: 500;
+		letter-spacing: 0.01em;
+		line-height: 1;
+		white-space: nowrap;
+	}
+
+	.faq__copy-icon {
+		position: relative;
+		display: grid;
+		place-items: center;
+		width: 1.25rem;
+		height: 1.25rem;
+		flex-shrink: 0;
+	}
+
+	.faq__copy-icon-copy,
+	.faq__copy-icon-check {
+		grid-area: 1 / 1;
+		width: 1.25rem;
+		height: 1.25rem;
+		transition:
+			opacity 0.28s ease,
+			transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+	}
+
+	.faq__copy-icon-copy {
+		display: block;
+		opacity: 0.78;
+		transform: scale(1);
+		pointer-events: none;
+		user-select: none;
+	}
+
+	.faq__copy-icon-check {
+		opacity: 0;
+		transform: scale(0.55) rotate(-12deg);
+		color: var(--color-accent);
+	}
+
+	.faq__copy.is-copied .faq__copy-icon-copy {
+		opacity: 0;
+		transform: scale(0.55) rotate(12deg);
+	}
+
+	.faq__copy.is-copied .faq__copy-icon-check {
+		opacity: 1;
+		transform: scale(1) rotate(0deg);
+	}
+
+	.faq__copy:focus-visible {
+		outline: 2px solid var(--color-accent);
+		outline-offset: 3px;
+	}
+
+	.faq__copy:active,
+	.faq__copy.is-pressed {
+		background: #f9f9f8;
+		transform: scale(1.04);
+	}
+
 	.faq__examples {
 		display: inline-flex;
 		align-items: center;
@@ -294,8 +477,27 @@ const answersOf = (answer: string | string[]) => (Array.isArray(answer) ? answer
 		}
 
 		.faq__panel-inner .faq__answer:last-child,
-		.faq__examples {
+		.faq__examples,
+		.faq__copy-fields {
 			padding-bottom: 1.5rem;
+		}
+
+		.faq__copy-fields {
+			max-width: 24rem;
+			gap: 0.85rem;
+		}
+
+		.faq__copy-field {
+			grid-template-columns: 4.75rem minmax(0, 1fr);
+			gap: 0.85rem;
+		}
+
+		.faq__copy-label {
+			font-size: 0.75rem;
+		}
+
+		.faq__copy-number {
+			font-size: 1rem;
 		}
 	}
 
@@ -320,6 +522,12 @@ const answersOf = (answer: string | string[]) => (Array.isArray(answer) ? answer
 		.faq__examples:hover,
 		.faq__examples:focus-visible {
 			opacity: 0.65;
+		}
+
+		.faq__copy:hover,
+		.faq__copy:focus-visible {
+			background: #f9f9f8;
+			transform: scale(1.04);
 		}
 
 		.faq__examples:hover .faq__examples-arrow,
@@ -372,7 +580,7 @@ const answersOf = (answer: string | string[]) => (Array.isArray(answer) ? answer
 		items.forEach((item) => {
 			item.addEventListener('click', (event) => {
 				const target = event.target as Element | null;
-				if (target?.closest?.('[data-faq-link]')) return;
+				if (target?.closest?.('[data-faq-link], [data-faq-copy]')) return;
 
 				const isOpen = item.classList.contains('is-open');
 				const onTrigger = target?.closest?.('[data-faq-trigger]');
@@ -386,9 +594,64 @@ const answersOf = (answer: string | string[]) => (Array.isArray(answer) ? answer
 		});
 	}
 
-	document.querySelectorAll<HTMLElement>('[data-faq]').forEach(initFaq);
+	async function copyText(value: string) {
+		try {
+			if (navigator.clipboard?.writeText) {
+				await navigator.clipboard.writeText(value);
+				return true;
+			}
+		} catch {
+			/* fall through to legacy copy */
+		}
+
+		const input = document.createElement('textarea');
+		input.value = value;
+		input.setAttribute('readonly', '');
+		input.style.position = 'fixed';
+		input.style.opacity = '0';
+		document.body.appendChild(input);
+		input.select();
+		const ok = document.execCommand('copy');
+		input.remove();
+		return ok;
+	}
+
+	function initFaqCopy(root: HTMLElement) {
+		if (root.dataset.faqCopyReady === 'true') return;
+		root.dataset.faqCopyReady = 'true';
+
+		const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-faq-copy]'));
+		if (!buttons.length) return;
+
+		let resetTimer = 0;
+
+		buttons.forEach((button) => {
+			button.addEventListener('click', async () => {
+				const value = button.dataset.copyValue?.trim();
+				if (!value) return;
+
+				const copied = await copyText(value);
+				if (!copied) return;
+
+				buttons.forEach((other) => other.classList.remove('is-copied'));
+				button.classList.add('is-copied');
+				window.clearTimeout(resetTimer);
+				resetTimer = window.setTimeout(() => {
+					button.classList.remove('is-copied');
+				}, 2200);
+			});
+		});
+	}
+
+	document.querySelectorAll<HTMLElement>('[data-faq]').forEach((root) => {
+		initFaq(root);
+		initFaqCopy(root);
+	});
 
 	document.addEventListener('astro:page-load', () => {
-		document.querySelectorAll<HTMLElement>('[data-faq]').forEach(initFaq);
+		document.querySelectorAll<HTMLElement>('[data-faq]').forEach((root) => {
+			initFaq(root);
+			initFaqCopy(root);
+		});
 	});
 </script>

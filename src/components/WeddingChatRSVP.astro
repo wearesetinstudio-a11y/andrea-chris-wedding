@@ -237,8 +237,8 @@ const {
 		}
 
 		const options = [
-			{ value: 'yes', label: 'Sí! Claro :)' },
-			{ value: 'no', label: 'No puedo :(' },
+			{ value: 'yes', label: 'No me lo pierdo' },
+			{ value: 'no', label: 'Brindar desde lejos' },
 		];
 
 		options.forEach(({ value, label }) => {
@@ -425,7 +425,7 @@ const {
 	}
 
 	function attendanceLabel() {
-		return state.attending ? 'Sí! Claro :)' : 'No puedo :(';
+		return state.attending ? 'No me lo pierdo' : 'Brindar desde lejos';
 	}
 
 	async function submitRsvp() {
@@ -509,8 +509,11 @@ const {
 	async function boot() {
 		busy = true;
 		renderIdleArrow();
-		addBubble('bot', 'Hola! Cómo estás?');
-		await withTyping(['Nos acompañaras en nuestra boda civil?']);
+		addBubble('bot', 'Ya tenemos fecha, lugar y muchas ganas de celebrar.');
+		await withTyping([
+			'Solo nos falta saber si contamos con tu presencia.',
+			'Cuéntanos si nos acompañas a más tardar el 31 de enero de 2027.',
+		]);
 		busy = false;
 		renderAttendanceControls();
 	}
