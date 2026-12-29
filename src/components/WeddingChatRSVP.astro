@@ -237,8 +237,8 @@ const {
 		}
 
 		const options = [
-			{ value: 'yes', label: 'No me lo pierdo' },
-			{ value: 'no', label: 'Brindar desde lejos' },
+			{ value: 'yes', label: 'Nos vemos en Boquete' },
+			{ value: 'no', label: 'Brindaré desde lejos' },
 		];
 
 		options.forEach(({ value, label }) => {
@@ -425,7 +425,7 @@ const {
 	}
 
 	function attendanceLabel() {
-		return state.attending ? 'No me lo pierdo' : 'Brindar desde lejos';
+		return state.attending ? 'Nos vemos en Boquete' : 'Brindaré desde lejos';
 	}
 
 	async function submitRsvp() {
