@@ -1442,7 +1442,7 @@ const playlistId = import.meta.env.SPOTIFY_PLAYLIST_ID ?? '';
 
 			playlistList.innerHTML = visible
 				.map((track, index) => {
-					const n = String(index + 1).padStart(2, '0');
+					const n = String(tracks.length - index).padStart(2, '0');
 					return `
 						<li>
 							<button
