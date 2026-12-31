@@ -302,10 +302,11 @@ export async function getPlaylistTracks(
 		for (const row of items) {
 			const formatted = formatPlaylistItem(row.item ?? row.track);
 			if (formatted) tracks.push(formatted);
-			if (tracks.length >= limit) return true;
 		}
-		return false;
 	};
+
+	// Spotify returns playlist order (oldest first). Reverse so the latest add is first.
+	const newestFirst = () => tracks.reverse().slice(0, limit);
 
 	for (const startUrl of endpoints) {
 		tracks.length = 0;
@@ -320,7 +321,7 @@ export async function getPlaylistTracks(
 			continue;
 		}
 
-		if (pushItems(firstData.items ?? [])) return tracks;
+		pushItems(firstData.items ?? []);
 
 		let nextUrl = firstData.next ?? null;
 		while (nextUrl) {
@@ -334,11 +335,11 @@ export async function getPlaylistTracks(
 				throw new Error(page.error?.message || 'Failed to read playlist');
 			}
 
-			if (pushItems(page.items ?? [])) return tracks;
+			pushItems(page.items ?? []);
 			nextUrl = page.next ?? null;
 		}
 
-		return tracks;
+		return newestFirst();
 	}
 
 	throw new Error(lastError || 'Failed to read playlist');
